@@ -1,17 +1,17 @@
-// Formatierung von Hermann-Mauguin-Symbolen und Millerschen Indizes.
-// Negative Zahlen bzw. Drehinversionen werden mit Querstrich dargestellt.
+// Formatting of Hermann-Mauguin symbols and Miller indices. Negative numbers and rotoinversions are written with an
+// overbar.
 
 import { t } from './language.ts';
-import type { Vec3 } from './typen.ts';
+import type { Vec3 } from './types.ts';
 
-/** Ein Zeichen und ob es einen Querstrich trägt. */
-export type Teil = { t: string, bar: boolean };
+/** A character and whether it carries an overbar. */
+export type Part = { t: string, bar: boolean };
 
 /**
- * Zerlegt ein HM-Symbol ('-' vor einem Zeichen = Querstrich) in Teile [{t, bar}].
+ * Splits an HM symbol ('-' before a character = overbar) into parts [{t, bar}].
  */
-export function hmParts(sym: string): Teil[] {
-  const parts: Teil[] = [];
+export function hmParts(sym: string): Part[] {
+  const parts: Part[] = [];
   for (let i = 0; i < sym.length; i++) {
     if (sym[i] === '-' && i + 1 < sym.length) { parts.push({ t: sym[i + 1], bar: true }); i++; }
     else parts.push({ t: sym[i], bar: false });
@@ -19,50 +19,52 @@ export function hmParts(sym: string): Teil[] {
   return parts;
 }
 
-const ENTITAET: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const ENTITY: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 /**
- * Text für HTML maskieren, für Inhalt und Attributwerte (in "…" und '…'). Text, der nicht aus den Daten
- * der App stammt, kommt nur so oder über textContent in die Seite (Leitfaden Abschn. 9). Kein Schutz für
- * Adressen (href, src, z. B. javascript:), on…-Attribute und style.
+ * Escape text for HTML, for content and attribute values (in "…" and '…'). Text that does not come from the data of
+ * the app gets into the page only this way or via textContent (shared guide §9). No protection for addresses (href,
+ * src, e.g. javascript:), on… attributes and style.
  */
-export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ENTITAET[c]);
+export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ENTITY[c]);
 
 /**
- * Ansagetext eines HM-Symbols für Screenreader (#82, Leitfaden Abschn. 4): Zeichen einzeln mit Komma, Querstrich als
- * „quer“, Bruchstrich als „über“, Punkt (orientiertes Symbol) als „Punkt“; Leerzeichen trennen nur. So wird 222 nicht
- * als Zahl gelesen. Beispiele: -42m → „4 quer, 2, m“; 4/mmm → „4 über m, m, m“; ..m → „Punkt, Punkt, m“.
+ * Spoken text of an HM symbol for screen readers (#82, shared guide §4): characters one by one with commas, overbar as
+ * “bar”, fraction stroke as “over”, dot (oriented symbol) as “dot”; spaces only separate. This way 222 is not read as
+ * a number. Examples: -42m → “4 bar, 2, m”; 4/mmm → “4 over m, m, m”; ..m → “dot, dot, m” (German words in the German
+ * version).
  */
 export function hmLabel(sym: string) {
   let out = '';
-  let bindend = true; // nach Anfang oder „über“: ohne Komma anschliessen
+  let binding = true; // after the start or “over”: join without a comma
   for (const p of hmParts(sym)) {
     if (p.t === ' ') continue;
-    if (p.t === '/' && !p.bar) { out += t(' über ', ' over '); bindend = true; continue; }
-    const wort = p.t === '.' ? t('Punkt', 'point') : p.bar ? t(`${p.t} quer`, `${p.t} bar`) : p.t;
-    out += (bindend ? '' : ', ') + wort;
-    bindend = false;
+    if (p.t === '/' && !p.bar) { out += t(' über ', ' over '); binding = true; continue; }
+    const word = p.t === '.' ? t('Punkt', 'point') : p.bar ? t(`${p.t} quer`, `${p.t} bar`) : p.t;
+    out += (binding ? '' : ', ') + word;
+    binding = false;
   }
   return out;
 }
 
 /**
- * Sichtbares Symbol als Grafik mit Ansagetext (role="img", #82). Innen steht nur Darstellung (Querstriche über .ov).
- * @param innen HTML @param label Klartext
+ * Visible symbol as a graphic with spoken text (role="img", #82). Inside there is only presentation (overbars via
+ * .ov).
+ * @param inside_ HTML @param label plain text
  */
-const symbolHTML = (innen: string, label: string) => `<span role="img" aria-label="${esc(label)}">${innen}</span>`;
+const symbolHTML = (inside_: string, label: string) => `<span role="img" aria-label="${esc(label)}">${inside_}</span>`;
 
 /**
- * HM-Symbol als HTML (Querstrich via CSS-Klasse .ov), für Screenreader mit Ansagetext aus `hmLabel`; leeres Symbol:
- * leere Zeichenkette (keine Grafik ohne Namen).
+ * HM symbol as HTML (overbar via CSS class .ov), with a spoken text from `hmLabel` for screen readers; empty symbol:
+ * empty string (no graphic without a name).
  */
 export const hmHTML = (sym: string) => (sym === '' ? '' :
   symbolHTML(hmParts(sym).map((p) => (p.bar ? `<span class="ov">${esc(p.t)}</span>` : esc(p.t))).join(''), hmLabel(sym)));
 
-/** HM-Symbol als Klartext mit kombinierendem Überstrich (für <option>). */
+/** HM symbol as plain text with a combining overline (for <option>). */
 export const hmText = (sym: string) => hmParts(sym).map((p) => (p.bar ? p.t + '̅' : p.t)).join('');
 
 /**
- * Indizes; bei hexagonalen Achsen Miller-Bravais (hkil).
+ * Indices; with hexagonal axes Miller-Bravais (hkil).
  */
 export function indices(hkl: Vec3, hex?: boolean): number[] {
   const [h, k, l] = hkl;
@@ -70,12 +72,12 @@ export function indices(hkl: Vec3, hex?: boolean): number[] {
 }
 
 /**
- * Indizes als Teile [{t, bar}] für SVG.
+ * Indices as parts [{t, bar}] for SVG.
  */
-export function hklParts(hkl: Vec3, hex?: boolean): Teil[] {
+export function hklParts(hkl: Vec3, hex?: boolean): Part[] {
   const idx = indices(hkl, hex);
   const big = idx.some((x) => Math.abs(x) > 9);
-  const out: Teil[] = [];
+  const out: Part[] = [];
   idx.forEach((x, i) => {
     if (big && i > 0) out.push({ t: ' ', bar: false });
     out.push({ t: String(Math.abs(x)), bar: x < 0 });
@@ -84,15 +86,15 @@ export function hklParts(hkl: Vec3, hex?: boolean): Teil[] {
 }
 
 /**
- * Ansagetext von Indizes für Screenreader (#82): einzeln mit Komma, negative als „quer“, ohne Klammern (Entscheidung
- * Thomas, 8.11.2026: die Art ergibt sich aus dem Satz). Beispiel: (1̄10) → „1 quer, 1, 0“.
+ * Spoken text of indices for screen readers (#82): one by one with commas, negative ones as “bar”, without brackets
+ * (decision of Thomas, 8.11.2026: the kind follows from the sentence). Example: (1̄10) → “1 bar, 1, 0”.
  */
 export const hklLabel = (hkl: Vec3, hex?: boolean) =>
   indices(hkl, hex).map((x) => (x < 0 ? t(`${Math.abs(x)} quer`, `${Math.abs(x)} bar`) : String(x))).join(', ');
 
 /**
- * (hkl) als HTML; br: Klammern, z. B. ['[', ']'] für eine Richtung. Die Ziffern stehen als Grafik mit Ansagetext aus
- * `hklLabel` (#82); die Klammern bleiben Text.
+ * (hkl) as HTML; br: brackets, e.g. ['[', ']'] for a direction. The digits are a graphic with a spoken text from
+ * `hklLabel` (#82); the brackets stay text.
  */
 export function hklHTML(hkl: Vec3, hex?: boolean, br: [string, string] = ['(', ')']) {
   return br[0] + symbolHTML(hklParts(hkl, hex).map((p) => (p.bar ? `<span class="ov">${p.t}</span>` : p.t)).join(''), hklLabel(hkl, hex)) + br[1];
