@@ -1,8 +1,8 @@
-// Skript: Abschnittsnummern und Verweise (js/skript-kern.ts, #85), ohne Browser. Das Verlinken im Browser prüft
-// tests/browser/skript.test.ts.
+// Skript: Abschnittsnummern und Verweise (js/notes-core.ts, #85), ohne Browser. Das Verlinken im Browser prüft
+// tests/browser/notes.test.ts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sectionLinks, notesOutline, checkSectionLinks } from '../js/skript-kern.ts';
+import { sectionLinks, notesOutline, checkSectionLinks } from '../js/notes-core.ts';
 
 const numbers = (t: string) => sectionLinks(t).map((x) => x.number_);
 const texts = (t: string) => sectionLinks(t).map((x) => t.slice(x.start, x.ende));
@@ -32,7 +32,7 @@ const HTML = `<!doctype html><html><body>
 <main><article>
 <section id="aufbau"><h2>So ist das Skript aufgebaut</h2><p>Abschnitt 9.9 hier nicht, weil ohne Nummer?</p></section>
 <section id="k1"><h2><span class="nr">1</span>Eins</h2>
-  <p>Einleitung, siehe Abschnitt 1.2 und <a href="https://x/skript.html#y">Skript, Abschnitt 7.7</a>.</p>
+  <p>Einleitung, siehe Abschnitt 1.2 und <a href="https://x/notes.html#y">Skript, Abschnitt 7.7</a>.</p>
   <section id="a"><h3>Erster &amp; bester</h3><p>Text<br>mehr <img src="x.png" alt=""></p></section>
   <div class="box vertiefung"><h4>Vertiefung</h4><p>Kein Abschnitt.</p></div>
   <section id="b" data-level="vertiefung" data-id="x"><h3>Zweiter</h3><p>Vgl. Abschn.&nbsp;1.1 und Abschnitt 1.3.</p>

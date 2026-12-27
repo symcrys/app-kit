@@ -1,9 +1,9 @@
 // Skript: gemeinsame Teile aller Apps der Familie. Inhaltsverzeichnis mit Kennzeichnung der Vertiefungen,
 // Links „In der App öffnen“, Nachladen aufwendiger Abbildungen beim Hineinscrollen, Querstriche in SVG-Text.
-// Die Abbildungen selbst zeichnet jede App mit ihrem eigenen Code. Stile in css/skript.css.
+// Die Abbildungen selbst zeichnet jede App mit ihrem eigenen Code. Stile in css/notes.css.
 
 import { t } from './language.ts';
-import { elements } from './seite.ts';
+import { elements } from './page.ts';
 
 /**
  * „In der App öffnen“ an die Bildunterschrift einer Abbildung mit data-app (Link-Adresse der App).

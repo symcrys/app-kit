@@ -2,10 +2,10 @@
 // Adresse.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { helpImages, helpHTML, helpContent, helpAnchor, checkHelp, experimentFromUrl, EXPERIMENT_PARAM } from '../js/hilfe-seite.ts';
-import { OVERVIEW, CONCEPTS, TECHNOLOGY } from '../js/hilfe-gemeinsam.ts';
+import { helpImages, helpHTML, helpContent, helpAnchor, checkHelp, experimentFromUrl, EXPERIMENT_PARAM } from '../js/help-page.ts';
+import { OVERVIEW, CONCEPTS, TECHNOLOGY } from '../js/help-shared.ts';
 
-import type { HelpData } from '../js/hilfe-seite.ts';
+import type { HelpData } from '../js/help-page.ts';
 
 const DATA: HelpData = {
   modi: [{ id: 'a', name: 'Modus A', hash: '#m=a' }, { id: 'b', name: 'Modus B', hash: '#m=b' }, { id: 'c', name: 'Leer', hash: '#m=c' }],
@@ -43,7 +43,7 @@ test('Inhalt: Anleitungen mit Bildern und Links, Experimente als Liste, leere Mo
   assert.match(h, /<section class="hilfe-modus" id="modus-a">/);
   assert.match(h, /id="modus-b"/);
   assert.doesNotMatch(h, /modus-c/);
-  assert.match(h, /<img src="hilfe\/einstieg-a-1\.png" alt="Ausschnitt der App: p4 wählen, das Bedienelement ist markiert"/);
+  assert.match(h, /<img src="help\/einstieg-a-1\.png" alt="Ausschnitt der App: p4 wählen, das Bedienelement ist markiert"/);
   assert.match(h, /href="index\.html#m=a&amp;g=p4">In der App zeigen/);
   // ein Schritt mit Aktion hat keinen Link (die Aktion steht nicht in der Adresse)
   assert.equal(h.match(/In der App zeigen/g)?.length, 1);
@@ -101,7 +101,7 @@ test('Prüfung: fehlende Elemente, Bilder, überzählige Bilder, unbekannte Modi
   assert.deepEqual(f, [
     'spiegel: unbekannter Modus x',
     'Modus d: Adresse muss mit # beginnen',
-    'einstieg-a, Schritt 1: Bild einstieg-a-1.png fehlt (node pakete/gemeinsam/tools/hilfe-bilder.ts)',
+    'einstieg-a, Schritt 1: Bild einstieg-a-1.png fehlt (node packages/shared/tools/help-images.ts)',
     'einstieg-b, Schritt 1: Element #tab-b fehlt in der App',
     'einstieg-c, Schritt 1: Selektor muss mit #id beginnen (.tabs button)',
     'leer: keine Parameter',
@@ -185,7 +185,7 @@ test('Aufbau: Überblick, Bedienkonzepte, je Modus Bereiche, Anleitungen und Exp
   assert.match(h, /id="technik-export">\n<h3>Bilder exportieren<\/h3>[\s\S]*?<p>Nur Tafel A\.<\/p>\n<\/section>/);
   assert.match(h, /href="https:\/\/github\.com\/manganite\/muster\/issues\/new\/choose"/);
   // Fragen mit Link in die App und ins Skript
-  assert.match(h, /<h3>Warum gesperrt\?<\/h3>\n<p>Darum\.<\/p>\n<p class="hilfe-links"><a class="to-app" href="index\.html#m=a&amp;g=p2">In der App zeigen<\/a> · <a href="skript\.html#gitter">Im Skript nachlesen<\/a><\/p>/);
+  assert.match(h, /<h3>Warum gesperrt\?<\/h3>\n<p>Darum\.<\/p>\n<p class="hilfe-links"><a class="to-app" href="index\.html#m=a&amp;g=p2">In der App zeigen<\/a> · <a href="notes\.html#gitter">Im Skript nachlesen<\/a><\/p>/);
   // Inhaltsverzeichnis in derselben Gliederung
   const content = helpContent(FULL);
   assert.match(content, /^<ol><li><a href="#ueberblick">Überblick<\/a><ol><li><a href="#teile">/);
@@ -210,7 +210,7 @@ test('Bereiche: Bild mit nummerierten Marken je Modus, Liste in derselben Reihen
   // weitere Anleitungen haben Bilder wie die Erste Schritte
   assert.ok(images.some((b) => b.file === 'winkel-1.png' && b.urlState === '#m=b' && !b.numbers));
   const h = helpHTML(FULL);
-  assert.match(h, /<section class="hilfe-bereich" id="a-seitenleiste">\n<h3>Seitenleiste<\/h3>\n<p>Links\.<\/p>\n<figure class="hilfe-bild"><img src="hilfe\/a-seitenleiste\.png" alt="Ausschnitt der App: Seitenleiste, die Bedienelemente nummeriert wie in der Liste darunter"/);
+  assert.match(h, /<section class="hilfe-bereich" id="a-seitenleiste">\n<h3>Seitenleiste<\/h3>\n<p>Links\.<\/p>\n<figure class="hilfe-bild"><img src="help\/a-seitenleiste\.png" alt="Ausschnitt der App: Seitenleiste, die Bedienelemente nummeriert wie in der Liste darunter"/);
   assert.match(h, /<ol class="hilfe-marken">\n<li id="a-gitter"><b>Gitter<\/b>: Achsen\.<\/li>\n<li><b>Gruppen<\/b>: Wahl\.<\/li>\n<\/ol>\n<ul class="hilfe-weitere">\n<li><b>Hinweis<\/b>: ohne Nummer\.<\/li>/);
   // ein Modus, der nur einen gemeinsamen Bereich hat, erscheint (wie in der App: der Bereich gilt dort)
   assert.match(h, /id="modus-c"[\s\S]*id="c-farben"/);
@@ -241,7 +241,7 @@ test('Prüfung der Anleitung: doppelte Anker und Bilder, gemeinsame Texte, Adres
   ]);
   // Marken eines Bereichs: Element mit ID fehlt; Bild fehlt; ein Bereich eines unbekannten Modus hat kein Bild
   const g = checkHelp(FULL, { html: html.replace('<div id="info"></div>', ''), files: files.filter((d) => d !== 'a-seitenleiste.png') });
-  assert.deepEqual(g, ['aufbau: Element #info fehlt in der App', 'a-seitenleiste: Bild a-seitenleiste.png fehlt (node pakete/gemeinsam/tools/hilfe-bilder.ts)']);
+  assert.deepEqual(g, ['aufbau: Element #info fehlt in der App', 'a-seitenleiste: Bild a-seitenleiste.png fehlt (node packages/shared/tools/help-images.ts)']);
 });
 
 test('Gemeinsame Texte: eindeutige Kennungen, Titel und Text, keine Verweise auf Vorlesung oder Folien', () => {
@@ -255,7 +255,7 @@ test('Gemeinsame Texte: eindeutige Kennungen, Titel und Text, keine Verweise auf
 
 test('pruefeHilfe: vorher mit #id, mindestens zwei Punkte in [0, 1], nur mit zeige und nicht in Experimenten', () => {
   const html = '<div id="picker"></div><div id="sec-view"></div><div id="tab-b"></div><div id="bild"></div>';
-  const d: import('../js/hilfe-seite.ts').HelpData = {
+  const d: import('../js/help-page.ts').HelpData = {
     modi: [{ id: 'a', name: 'A', hash: '#m=a' }],
     firstStepsList: [{ id: 'e', modus: 'a', titel: 'E', schritte: [
       { frage: '1', previous: [{ klick: '.ohne-id' }, { drag: '#bild', points: [[0.5, 0.5]] }], showIt: '#picker' },

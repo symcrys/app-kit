@@ -1,5 +1,5 @@
 {
-  "name": "kristallographie-gemeinsam",
+  "name": "crystallography-shared",
   "private": true,
   "version": "0.26.0",
   "description": "Gemeinsamer Code der Kristallographie-Apps: Seitengerüst, Hilfe, Quiz, Skript, Stile, Schriften und Werkzeuge",

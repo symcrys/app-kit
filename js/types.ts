@@ -1,7 +1,7 @@
 // Gemeinsame Typen der App-Familie für die Typprüfung (tsconfig.json; LEITFADEN.md, Abschn. 9).
 // Nur Typen, kein Laufzeitcode; der Browser lädt diese Datei nie. Einbinden in einer App:
 //
-//   import type { Vec3, Mat3, Richtung, Normale } from 'kristallographie-gemeinsam/js/typen.ts';
+//   import type { Vec3, Mat3, Richtung, Normale } from 'crystallography-shared/js/types.ts';
 //
 // Vektoren und Matrizen sind Arrays fester Länge; Matrizen zeilenweise ([[a, b, c], [d, e, f], [g, h, i]]).
 //

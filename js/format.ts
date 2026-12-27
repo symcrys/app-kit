@@ -2,7 +2,7 @@
 // Negative Zahlen bzw. Drehinversionen werden mit Querstrich dargestellt.
 
 import { t } from './language.ts';
-import type { Vec3 } from './typen.ts';
+import type { Vec3 } from './types.ts';
 
 /** Ein Zeichen und ob es einen Querstrich trägt. */
 export type Part = { t: string, bar: boolean };

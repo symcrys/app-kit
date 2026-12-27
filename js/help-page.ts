@@ -1,18 +1,18 @@
 // Hilfeseite einer App (Leitfaden Abschn. 5.3, #24, #114): eine Anleitung zur Bedienung. Aufbau (Entscheidung Thomas,
 // 15.11.2026): Überblick (Zweck, Teile, Modi, Aufbau der Werkbank), Bedienkonzepte, je Modus Nachschlagen (Seitenleiste,
 // Tafeln, Kenndaten), Anleitungen und Experimente, dann typische Fragen und zuletzt Link, Speicher, offline, Export,
-// Geräte und Tastatur. Gemeinsame Texte in js/hilfe-gemeinsam.ts, die der App in ihrer js/hilfe-daten.ts (Typ HilfeDaten),
-// die Seite selbst in hilfe.html.
+// Geräte und Tastatur. Gemeinsame Texte in js/help-shared.ts, die der App in ihrer js/help-data.ts (Typ HilfeDaten),
+// die Seite selbst in help.html.
 //
-// Bilder: tools/hilfe-bilder.ts erzeugt sie im hellen Modus unter hilfe/: je Schritt einer Anleitung mit `zeige` einen
+// Bilder: tools/help-images.ts erzeugt sie im hellen Modus unter hilfe/: je Schritt einer Anleitung mit `zeige` einen
 // Ausschnitt mit umrahmtem Bedienelement (<Ablauf>-<Nr>.png), je Bereich zum Nachschlagen einen Ausschnitt mit
 // nummerierten Marken (<Modus>-<Bereich>.png, im Überblick <Bereich>.png). pruefeHilfe() ist für die Tests der App.
 
 import { t } from './language.ts';
-import { generated, withoutHTML, byChapter, chapterTitle } from './ablauf.ts';
-import { OVERVIEW, CONCEPTS, TECHNOLOGY } from './hilfe-gemeinsam.ts';
+import { generated, withoutHTML, byChapter, chapterTitle } from './walkthrough.ts';
+import { OVERVIEW, CONCEPTS, TECHNOLOGY } from './help-shared.ts';
 
-import type { Walkthrough, ImageAction, Experiment, Step } from './ablauf.ts';
+import type { Walkthrough, ImageAction, Experiment, Step } from './walkthrough.ts';
 import type { Chapter } from './quiz-core.ts';
 
 /**
@@ -45,9 +45,9 @@ export type HelpQuestion = { id: string, frage: string, antwort: string, app?: s
  * ganzen App, Anker `aufbau`); konzepte: Bedienkonzepte der App (nach den gemeinsamen); bereiche: zum Nachschlagen je
  * Modus; ersteSchritte und anleitungen: Anleitungen je Modus (gleicher Typ, die Erste Schritte auch als Karte in der
  * App, die anleitungen nur hier); experimente: wie in der App; fragen: typische Fragen. ergaenzungen: HTML, das an einen
- * gemeinsamen Text (js/hilfe-gemeinsam.ts, nach Kennung) angehängt wird; ohne: gemeinsame Texte, die für die App nicht
+ * gemeinsamen Text (js/help-shared.ts, nach Kennung) angehängt wird; ohne: gemeinsame Texte, die für die App nicht
  * gelten. repo: GitHub-Repository (`owner/name`) für Rückmeldungen. app: Seite der App (Standard index.html), skript:
- * Seite des Skripts (Standard skript.html), bilder: Ordner der Bilder (Standard hilfe/), kapitel: Kapitel des Skripts wie
+ * Seite des Skripts (Standard notes.html), bilder: Ordner der Bilder (Standard hilfe/), kapitel: Kapitel des Skripts wie
  * im Quiz (#107).
  */
 export type HelpData = { modi: HelpMode[], firstStepsList: Walkthrough[], experimente: Experiment[], purpose?: string,
@@ -134,7 +134,7 @@ function areaHTML(d: HelpData, b: HelpArea, m?: HelpMode) {
   const anchor = m ? inMode(m, b.id) : b.id;
   const li = (e: HelpEntry) => `<li${e.id ? ` id="${attr(m ? inMode(m, e.id) : e.id)}"` : ''}><b>${e.name}</b>: ${e.text}</li>`;
   const numbered = b.entryList.filter((e) => e.showIt), further = b.entryList.filter((e) => !e.showIt);
-  const image = numbered.length ? imageHTML((d.images ?? 'hilfe/') + areaFile(b, m), t(`Ausschnitt der App: ${withoutHTML(b.titel)}, die Bedienelemente nummeriert wie in der Liste darunter`, `Part of the app: ${withoutHTML(b.titel)}, with the controls numbered as in the list below`)) : '';
+  const image = numbered.length ? imageHTML((d.images ?? 'help/') + areaFile(b, m), t(`Ausschnitt der App: ${withoutHTML(b.titel)}, die Bedienelemente nummeriert wie in der Liste darunter`, `Part of the app: ${withoutHTML(b.titel)}, with the controls numbered as in the list below`)) : '';
   return `<section class="hilfe-bereich" id="${attr(anchor)}">
 <h3>${b.titel}</h3>
 ${b.text ?? ''}
@@ -148,7 +148,7 @@ ${further.length ? `<ul class="hilfe-weitere">\n${further.map(li).join('\n')}\n<
  * Anleitung (Erste Schritte oder weitere): je Schritt Text, Bild und, bei einer Link-Adresse, „In der App zeigen“.
  */
 function guideHTML(d: HelpData, a: Walkthrough, m: HelpMode, images: Map<string, HelpImage>) {
-  const app = d.app ?? 'index.html', folder = d.images ?? 'hilfe/';
+  const app = d.app ?? 'index.html', folder = d.images ?? 'help/';
   const steps = a.schritte.map((s, i) => {
     const image = images.get(`${a.id}-${i + 1}.png`);
     const h = s.action;
@@ -175,7 +175,7 @@ ${steps}
 }
 
 /**
- * Experimente eines Modus als Liste, nach Kapiteln wie in der App (nachKapitel in ablauf.ts, #107); ein Experiment ohne
+ * Experimente eines Modus als Liste, nach Kapiteln wie in der App (nachKapitel in walkthrough.ts, #107); ein Experiment ohne
  * Modus erscheint wie in der App (ablaufKarte) in jedem Modus. Leer, wenn es keine gibt.
  */
 function experimentsHTML(d: HelpData, m: HelpMode) {
@@ -205,11 +205,11 @@ ${list}
 }
 
 /**
- * Inhalt der Hilfeseite als HTML (Aufbau oben). Texte stammen aus den Daten der App und aus js/hilfe-gemeinsam.ts
+ * Inhalt der Hilfeseite als HTML (Aufbau oben). Texte stammen aus den Daten der App und aus js/help-shared.ts
  * (HTML erlaubt, Leitfaden Abschn. 9).
  */
 export function helpHTML(d: HelpData) {
-  const app = d.app ?? 'index.html', notes = d.skript ?? 'skript.html';
+  const app = d.app ?? 'index.html', notes = d.skript ?? 'notes.html';
   const images = new Map(helpImages(d).map((b) => [b.file, b]));
   const parts = [];
 
@@ -411,7 +411,7 @@ export function experimentFromUrl(card: { startIt: (id: string) => void }, exper
 /**
  * Prüft die Daten der Hilfeseite, für die Tests der App: Modi der Abläufe und Bereiche bekannt, Adressen der Modi, jedes
  * `zeige` einer Anleitung beginnt mit `#id` (eines Bereichs: wenn es eine ID hat) und diese ID steht im HTML der App (der Rest des Selektors und Elemente, die erst das
- * Programm erzeugt, prüft erst tools/hilfe-bilder.ts), zu jedem Bild eine Datei, keine überzähligen Bilder, kein Anker
+ * Programm erzeugt, prüft erst tools/help-images.ts), zu jedem Bild eine Datei, keine überzähligen Bilder, kein Anker
  * doppelt, Ergänzungen und Auslassungen nur zu gemeinsamen Texten, Adressen der Fragen, erzeugte Experimente mit
  * Parametern, jeder Anker aus `verweise` (z. B. die Ziele der ⓘ, `Abschnitt.hilfe`; mit `{modus}` in mindestens einem
  * Modus) auf der Seite. Rückgabe: Liste der Fehler. html:
@@ -437,7 +437,7 @@ export function checkHelp(d: HelpData, { html, files, links_ = [] }: { html: str
   for (const b of images) {
     b.showIt.forEach((z) => element(z, b.quelle, !b.numbers));
     if (b.ausschnitt) element(b.ausschnitt, b.quelle, false);
-    if (!files.includes(b.file)) error.push(`${b.quelle}: Bild ${b.file} fehlt (node pakete/gemeinsam/tools/hilfe-bilder.ts)`);
+    if (!files.includes(b.file)) error.push(`${b.quelle}: Bild ${b.file} fehlt (node packages/shared/tools/help-images.ts)`);
     for (const h of b.previous ?? []) {
       if ('klick' in h) { element(h.klick, `${b.quelle}, vorher`, true); continue; }
       element(h.drag, `${b.quelle}, vorher`, true);

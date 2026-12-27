@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { checkTooltips, TIP_MAX } from '../js/help.ts';
 
 const HTML = `
-<a class="helpbtn" id="help-open" href="hilfe.html">?</a>
+<a class="helpbtn" id="help-open" href="help.html">?</a>
 <button id="angle-btn" type="button">Winkel</button>
 <button type="button" data-fig="a">A</button>
 <input type="range" id="lat">

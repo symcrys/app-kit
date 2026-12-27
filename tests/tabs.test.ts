@@ -1,4 +1,4 @@
-// Moduswahl als Tab-Muster (modusTabs in js/seite.ts, #68), mit einer kleinen Nachbildung des DOM.
+// Moduswahl als Tab-Muster (modusTabs in js/page.ts, #68), mit einer kleinen Nachbildung des DOM.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -19,7 +19,7 @@ class Button {
 }
 const g: Record<string, any> = globalThis;
 g.document = { activeElement: null };
-const { modeTabs } = await import('../js/seite.ts');
+const { modeTabs } = await import('../js/page.ts');
 
 function buildUp() {
   const tabs = [new Button('tab-a', true), new Button('tab-b', false), new Button('tab-c', false)];

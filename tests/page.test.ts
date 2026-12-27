@@ -1,4 +1,4 @@
-// Geprüfte Helfer für Elemente der Seite (js/seite.ts), mit einer kleinen Nachbildung des DOM.
+// Geprüfte Helfer für Elemente der Seite (js/page.ts), mit einer kleinen Nachbildung des DOM.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -29,7 +29,7 @@ g.document = {
 /** Nachgebildete Art als Art des DOM (nur für die Typprüfung). */
 const art = (k: unknown) => (k as new () => Element);
 
-const { byId_, $, input_, selection, button, section, graphic, element, elements, resetAllSettings } = await import('../js/seite.ts');
+const { byId_, $, input_, selection, button, section, graphic, element, elements, resetAllSettings } = await import('../js/page.ts');
 
 test('Elemente nach ID: richtige Art wird zurückgegeben', () => {
   assert.equal(input_('feld'), ids.feld);

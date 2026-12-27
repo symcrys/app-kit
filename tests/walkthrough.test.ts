@@ -1,11 +1,11 @@
-// Geführte Abläufe (js/ablauf.ts, #87): Prüfung der Daten, Verzweigung und das HTML eines Schritts.
+// Geführte Abläufe (js/walkthrough.ts, #87): Prüfung der Daten, Verzweigung und das HTML eines Schritts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkWalkthroughs, byChapter, chapterTitle, GROUP_FROM, CUT_FROM, nextItem, newProgress, stepHTML, listHTML, announcement, walkthroughCard, result, readSnapshot, writeSnapshot, variant, chooseParameter, entry, key_, lastly } from '../js/ablauf.ts';
+import { checkWalkthroughs, byChapter, chapterTitle, GROUP_FROM, CUT_FROM, nextItem, newProgress, stepHTML, listHTML, announcement, walkthroughCard, result, readSnapshot, writeSnapshot, variant, chooseParameter, entry, key_, lastly } from '../js/walkthrough.ts';
 import { emptyProgress, noteDown, progressFrom } from '../js/quiz-core.ts';
 import { hmHTML, hklHTML } from '../js/format.ts';
 
-import type { Walkthrough, Generated } from '../js/ablauf.ts';
+import type { Walkthrough, Generated } from '../js/walkthrough.ts';
 import type { Chapter } from '../js/quiz-core.ts';
 
 const LINEAR: Walkthrough = {
@@ -57,7 +57,7 @@ test('naechster: der Reihe nach, bei Verzweigung nach der Antwort', () => {
 
 test('schrittHTML: vor der Handlung keine Beobachtung, Weiter gesperrt', () => {
   const st = newProgress(LINEAR);
-  const h = stepHTML(st, { notesUrl: (a) => `skript.html#${a}` });
+  const h = stepHTML(st, { notesUrl: (a) => `notes.html#${a}` });
   assert.match(h, /Schritt 1 von 2/);
   assert.match(h, /class="linkbtn ablauf-tun" type="button" data-tun="1"/);
   assert.doesNotMatch(h, /Weniger\./);
@@ -68,12 +68,12 @@ test('schrittHTML: vor der Handlung keine Beobachtung, Weiter gesperrt', () => {
 test('schrittHTML: nach der Handlung Beobachtung, Auflösung, Vorher/Nachher und Skript', () => {
   const st = newProgress(LINEAR);
   st.selected[0] = 1; st.shown.add(0); st.previous[0] = '#alt'; st.later_[0] = '#m=a&x=0';
-  const h = stepHTML(st, { notesUrl: (a) => `skript.html#${a}` });
+  const h = stepHTML(st, { notesUrl: (a) => `notes.html#${a}` });
   assert.match(h, /Weniger\./);
   assert.match(h, /data-antwort="0" aria-pressed="false" class="richtig" aria-disabled="true">weniger <span class="ablauf-marke">✓ trifft zu<\/span>/);
   assert.match(h, /data-antwort="1" aria-pressed="true" class="falsch" aria-disabled="true">gleich viele <span class="ablauf-deine">\(deine Vermutung\)<\/span>/);
   assert.match(h, /data-vergleich="1">Vorher zeigen/);
-  assert.match(h, /<a href="skript\.html#lage">Im Skript nachlesen<\/a>/);
+  assert.match(h, /<a href="notes\.html#lage">Im Skript nachlesen<\/a>/);
   assert.doesNotMatch(h, /data-tun/);
   assert.match(h, /data-nav="weiter">Weiter/);
 });

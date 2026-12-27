@@ -26,7 +26,7 @@ export type Action = { text: string, hash?: string, act?: string };
  *   (Index als Schlüssel) zur id eines Schritts. Die Antwort lässt sich ändern.
  * - Text: nur frage (z. B. ein Ergebnis), dazu beobachtung oder erklaerung.
  * In einem Ablauf mit Verzweigung endet ein Schritt ohne weiter den Ablauf; sonst geht es der Reihe nach weiter.
- * skript: Anker im Skript (ohne #). Für die Hilfeseite (Erste Schritte, `hilfe-seite.ts`; in der App ohne Wirkung):
+ * skript: Anker im Skript (ohne #). Für die Hilfeseite (Erste Schritte, `help-page.ts`; in der App ohne Wirkung):
  * zeige = CSS-Selektor des Bedienelements, das das Bild des Schritts markiert; bild = Link-Adresse des Zustands im
  * Bild, wo er nicht aus den Adressen der vorigen Schritte folgt (z. B. nach einer Aktion); vorher = Bedienhandlungen
  * vor dem Bild für einen Zustand, der nicht in der Adresse steht (z. B. ein gewähltes Werkzeug, ein Strich).

@@ -1,8 +1,8 @@
-// Prüft js/typen.ts mit der Typprüfung (npx tsc -p .), nicht mit node --test: Jede Zeile nach @ts-expect-error
+// Prüft js/types.ts mit der Typprüfung (npx tsc -p .), nicht mit node --test: Jede Zeile nach @ts-expect-error
 // muss einen Fehler melden, sonst schlägt die Typprüfung fehl. So bleibt belegt, dass die gekennzeichneten Typen
 // Vertauschungen erkennen.
 
-import type { Vec2, Vec3, Mat3, Richtung, Normal, Degrees, Radians, Fractional, Cartesian } from '../js/typen.ts';
+import type { Vec2, Vec3, Mat3, Richtung, Normal, Degrees, Radians, Fractional, Cartesian } from '../js/types.ts';
 
 const takeDirection = (r: Richtung) => r;
 const takeNormal = (n: Normal) => n;

@@ -1,5 +1,5 @@
 // Quiz: Auswahl, Ziehen, Auswerten und Fortschritt, ohne Zugriff auf die Seite (testbar mit Node).
-// Die Seite (quiz-seite.ts) zeigt die Fragen an. Fragen, Generatoren und Kapitel liefert die App.
+// Die Seite (quiz-page.ts) zeigt die Fragen an. Fragen, Generatoren und Kapitel liefert die App.
 //
 // Frage (handgeschrieben, in der Fragenbank der App):
 //   id, stufe (1–3), kapitel (Nummer im Skript), lernziel (wörtlich aus dem Skript), status ('entwurf' | 'geprüft'),
@@ -14,7 +14,7 @@
 //   id, stufe, kapitel, status }; je Parameter entsteht eine Kandidatin.
 //
 // Die Typen dazu (Frage, Generator, Kapitel usw.) stehen unten; eine App bindet sie ein mit
-//   import type { Frage, Generator, Kapitel } from 'kristallographie-gemeinsam/js/quiz-core.ts';
+//   import type { Frage, Generator, Kapitel } from 'crystallography-shared/js/quiz-core.ts';
 
 import { t } from './language.ts';
 
@@ -160,7 +160,7 @@ function byPriority(list: readonly Candidate[], progress: Progress | null, edge:
 
 /**
  * Vorrang eines Schlüssels beim Ziehen: 0 nie beantwortet, 1 zuletzt falsch, 2 zuletzt richtig (auch für die
- * erzeugten Experimente in ablauf.ts, damit beide gleich wählen).
+ * erzeugten Experimente in walkthrough.ts, damit beide gleich wählen).
  */
 export function priority(progress: Progress | null | undefined, key: string) {
   const p = progress?.fragen?.[key];

@@ -1,4 +1,4 @@
-// Tooltips im Browser (#114): der Prüfhelfer für die Apps (tools/tooltips-pruefen.ts) und Tooltips an gesperrten
+// Tooltips im Browser (#114): der Prüfhelfer für die Apps (tools/check-tooltips.ts) und Tooltips an gesperrten
 // Knöpfen in Chromium, Firefox und WebKit (Safari), soweit diese Browser installiert sind; ein Browser, der sich nicht
 // starten lässt, wird mit Grund übersprungen. In der CI: Chromium und Firefox im Job „browser“ (Ubuntu), WebKit im Job
 // „webkit“ (macOS, dort startet WebKit ohne Pakete aus apt). Lokal: node --test tests/browser/*.test.ts.
@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, firefox, webkit } from 'playwright';
 import { server } from '../../tools/server.ts';
-import { missingTooltips } from '../../tools/tooltips-pruefen.ts';
+import { missingTooltips } from '../../tools/check-tooltips.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 let srv: import('node:http').Server;

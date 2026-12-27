@@ -2,12 +2,12 @@
 // einer Anleitung mit `zeige` das Bedienelement umrahmt, je Bereich zum Nachschlagen die Elemente mit nummerierten
 // Marken (Nummer in der Reihenfolge der Einträge).
 //
-//   npm run hilfe-bilder            (im Ordner der App: baut die App und fotografiert dist/)
+//   npm run help-images            (im Ordner der App: baut die App und fotografiert dist/)
 //
 // Je Sprache ein Lauf; mit --lang de werden die deutschen Texte der Daten gelesen und die App deutsch geöffnet.
 //
-// Liest die Daten der Hilfeseite aus js/hilfe-daten.ts der App (Export HILFE, Typ HilfeDaten aus
-// pakete/gemeinsam/js/hilfe-seite.ts), öffnet die App je Bild mit seiner Adresse (`hilfeBilder`), klappt geschlossene
+// Liest die Daten der Hilfeseite aus js/help-data.ts der App (Export HILFE, Typ HilfeDaten aus
+// packages/shared/js/help-page.ts), öffnet die App je Bild mit seiner Adresse (`hilfeBilder`), klappt geschlossene
 // Abschnitte um die Elemente auf (die Überschrift eines Abschnitts lässt ihn zu), führt `vorher` des Schritts aus
 // (Klicks, Ziehen), markiert sie und schneidet den
 // Ausschnitt aus: `ausschnitt` des Bereichs, sonst der Baustein um die Elemente (Karte, Tafel oder Kopfzeile), mit Rand.
@@ -18,7 +18,7 @@
 // und dicht nebeneinander), bekommt die Seite nur für dieses Bild links Rand und grössere Abstände zwischen den Tafeln
 // (RAUM), damit die Nummern links daneben stehen statt auf der Rahmenlinie (Thomas, 15.11.2026, #114).
 //
-// Braucht Playwright mit Chromium (wie tools/skript-pdf.ts); mit CHROMIUM_PFAD=<Pfad> ein anderer Chromium.
+// Braucht Playwright mit Chromium (wie tools/notes-pdf.ts); mit CHROMIUM_PFAD=<Pfad> ein anderer Chromium.
 
 import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -26,16 +26,16 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { server } from './server.ts';
 
-import type { HelpData } from '../js/hilfe-seite.ts';
+import type { HelpData } from '../js/help-page.ts';
 
-// hilfe-seite.ts liegt in common unter js/, in einer App unter pakete/gemeinsam/js/ (diese Datei dort in pakete/gemeinsam/tools/)
+// help-page.ts liegt in common unter js/, in einer App unter packages/shared/js/ (diese Datei dort in packages/shared/tools/)
 const here = dirname(fileURLToPath(import.meta.url));
-const core = [join(here, '../js/hilfe-seite.ts'), join(here, '../../pakete/gemeinsam/js/hilfe-seite.ts')].find((p) => existsSync(p));
-if (!core) throw new Error('hilfe-seite.ts nicht gefunden (weder ../js/ noch ../../pakete/gemeinsam/js/)');
+const core = [join(here, '../js/help-page.ts'), join(here, '../../packages/shared/js/help-page.ts')].find((p) => existsSync(p));
+if (!core) throw new Error('help-page.ts nicht gefunden (weder ../js/ noch ../../packages/shared/js/)');
 // Sprache des Laufs; vor jedem Import von Texten, denn diese stehen mit dem Laden fest
 const lang = process.argv[process.argv.indexOf('--lang') + 1] === 'de' ? 'de' : 'en';
 if (process.argv.includes('--lang')) (globalThis as { LANGUAGE_OVERRIDE?: string }).LANGUAGE_OVERRIDE = lang;
-const coreModule: typeof import('../js/hilfe-seite.ts') = await import(pathToFileURL(core).href);
+const coreModule: typeof import('../js/help-page.ts') = await import(pathToFileURL(core).href);
 const helpImages = coreModule.helpImages;
 
 /** Bausteine, deren Ausschnitt ein Bild zeigt (der nächste um das Element), wenn der Bereich keinen `ausschnitt` nennt. */
@@ -58,7 +58,7 @@ export async function makeHelpImages({ root, target_ = root, data, chrome = proc
   const require = createRequire(import.meta.url);
   const { chromium }: typeof import('playwright') = require('playwright');
   const app = data.app ?? 'index.html';
-  const folder = join(target_, data.images ?? 'hilfe/');
+  const folder = join(target_, data.images ?? 'help/');
   mkdirSync(folder, { recursive: true });
   const srv = await server(root);
   const basis = `http://127.0.0.1:${(srv.address() as import('node:net').AddressInfo).port}/`;
@@ -231,10 +231,10 @@ export async function makeHelpImages({ root, target_ = root, data, chrome = proc
 // Direkt gestartet: im Ordner der App
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const app = resolve('.');
-  const module_: { HELP?: HelpData } = await import(pathToFileURL(join(app, 'src/hilfe-daten.ts')).href);
-  if (!module_.HELP) { console.error('src/hilfe-daten.ts exportiert kein HILFE'); process.exit(2); }
+  const module_: { HELP?: HelpData } = await import(pathToFileURL(join(app, 'src/help-data.ts')).href);
+  if (!module_.HELP) { console.error('src/help-data.ts exportiert kein HILFE'); process.exit(2); }
   const { files, fehler: error } = await makeHelpImages({ root: join(app, 'dist'), target_: join(app, 'public'), data: module_.HELP, lang });
-  console.log(`${files.length} Bilder in public/${module_.HELP.images ?? 'hilfe/'}`);
+  console.log(`${files.length} Bilder in public/${module_.HELP.images ?? 'help/'}`);
   for (const f of error) console.error(f);
   process.exit(error.length ? 1 : 0);
 }

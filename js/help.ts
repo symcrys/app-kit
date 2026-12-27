@@ -74,7 +74,7 @@ export function checkTooltips(html: string, tips: Record<string, string>, { ohne
     if (id in tips) f.push(`${id}: Ausnahme, hat aber einen Tooltip`);
   }
   for (const [id, text] of Object.entries(tips)) {
-    // nur zum Zählen: Tags wiederholt entfernen, bis nichts mehr zu entfernen ist (wie ohneHTML in ablauf.ts), dann
+    // nur zum Zählen: Tags wiederholt entfernen, bis nichts mehr zu entfernen ist (wie ohneHTML in walkthrough.ts), dann
     // verbliebene spitze Klammern; Entitäten zählen als ein Zeichen, kombinierende Zeichen (x̄) nicht extra
     let t = text;
     for (let alt = ''; alt !== t;) { alt = t; t = t.replace(/<[^<>]*>/g, ''); }
@@ -187,7 +187,7 @@ function buildHelpBox(sec: Section) {
   // einen Anker, den es nicht gibt
   const mode = cfg.helpMode();
   const anchor = sec.hilfe && (!sec.hilfe.includes('{modus}') || mode) ? `#${encodeURIComponent(sec.hilfe.replace('{modus}', mode))}` : '';
-  const mehr = sec.hilfe ? t(`<p class="hilfe-verweis"><a href="${esc(`hilfe.html${anchor}`)}">Mehr in der Hilfe</a></p>`, `<p class="hilfe-verweis"><a href="${esc(`hilfe.html${anchor}`)}">More in Help</a></p>`) : '';
+  const mehr = sec.hilfe ? t(`<p class="hilfe-verweis"><a href="${esc(`help.html${anchor}`)}">Mehr in der Hilfe</a></p>`, `<p class="hilfe-verweis"><a href="${esc(`help.html${anchor}`)}">More in Help</a></p>`) : '';
   box.innerHTML = `${sec.intro ? `<p>${sec.intro}</p>` : ''}${rows ? `<dl>${rows}</dl>` : ''}${mehr}`;
   return box;
 }

@@ -1,9 +1,9 @@
 // Kontraste nach WCAG 2.2 messen (Leitfaden Abschn. 5.4, #65): Text (1.4.3) und Grafik (1.4.11), hell und dunkel.
 //
-//   node tools/kontraste.ts [Arbeitsordner] [Seite …]
+//   node tools/contrast.ts [Arbeitsordner] [Seite …]
 //
 // Arbeitsordner: absolut oder mit „.“ beginnend, Ordner mit den Repositories nebeneinander (Standard: der Ordner über
-// crystallography-common bzw. über der App, wenn die Datei als pakete/gemeinsam/tools/ in einer App liegt). Seiten relativ dazu, z. B. `stereography/` oder `plane-groups/skript.html`; ohne Angabe App,
+// crystallography-common bzw. über der App, wenn die Datei als packages/shared/tools/ in einer App liegt). Seiten relativ dazu, z. B. `stereography/` oder `plane-groups/notes.html`; ohne Angabe App,
 // Skript und Quiz jeder App im Arbeitsordner (Ordner mit lib/common/); eine Seite darf einen Zustand tragen
 // (`stereography/#m=form`). Ausgabe: je Seite und Farbschema die Befunde, gruppiert nach Farbpaar; Exitcode 1, wenn ein
 // Text die Schwelle verfehlt (Grafik entscheidet die Durchsicht).
@@ -20,7 +20,7 @@
 // (`elementsFromPoint`, also nicht mit `pointer-events: none`). Die Deckkraft einer Gruppe wird je Element
 // verrechnet, nicht auf das fertige Bild der Gruppe (bei abgeblendeten Gruppen mit Hof leicht abweichend).
 //
-// Braucht Playwright mit Chromium (wie tools/skript-pdf.ts); mit CHROMIUM_PFAD=<Pfad> ein anderer Chromium.
+// Braucht Playwright mit Chromium (wie tools/notes-pdf.ts); mit CHROMIUM_PFAD=<Pfad> ein anderer Chromium.
 
 import { existsSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -276,11 +276,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   // Arbeitsordner: absoluter oder mit „.“ beginnender Pfad; Seiten sind relativ zu ihm
   const here = dirname(fileURLToPath(import.meta.url));
-  // in crystallography-common: tools/ → Arbeitsordner zwei Ebenen höher; in einer App: pakete/gemeinsam/tools/ → drei Ebenen
+  // in crystallography-common: tools/ → Arbeitsordner zwei Ebenen höher; in einer App: packages/shared/tools/ → drei Ebenen
   const standard = join(here, ...(here.endsWith(join('tools', 'common')) ? ['..', '..', '..'] : ['..', '..']));
   const root = resolve(args[0] && (isAbsolute(args[0]) || args[0].startsWith('.')) ? args.shift() ?? '' : standard);
   const pages = args.length ? args : readdirSync(root).filter((d) => existsSync(join(root, d, 'lib', 'common')))
-    .flatMap((d) => [`${d}/`, `${d}/skript.html`, `${d}/quiz.html`].filter((s) => existsSync(join(root, s.endsWith('/') ? s + 'index.html' : s))));
+    .flatMap((d) => [`${d}/`, `${d}/notes.html`, `${d}/quiz.html`].filter((s) => existsSync(join(root, s.endsWith('/') ? s + 'index.html' : s))));
   if (!pages.length) {
     console.error(`kontraste: keine Seiten gefunden in ${root} (erwartet: Ordner mit lib/common/ und index.html)`);
     process.exit(2);

@@ -77,16 +77,16 @@ test('Laptop mit Maus: Tooltip beim Überfahren, Texte für die Maus, ⓘ mit kl
   await p.click('#sect-lang .infobtn');
   assert.match(await p.locator('#sect-lang .helpbox').innerText(), /Einleitung des Abschnitts\.[\s\S]*Tooltip 2\.[\s\S]*Mehr in der Hilfe/);
   // Verweis auf die Hilfeseite mit dem Modus beim Aufklappen (#114); ohne `hilfe` kein Verweis
-  assert.equal(await p.locator('#sect-lang .helpbox .hilfe-verweis a').getAttribute('href'), 'hilfe.html#a-lang');
+  assert.equal(await p.locator('#sect-lang .helpbox .hilfe-verweis a').getAttribute('href'), 'help.html#a-lang');
   await p.click('#sect-lang .infobtn');
   await p.evaluate(() => { document.body.dataset.modus = 'b'; });
   await p.click('#sect-lang .infobtn');
-  assert.equal(await p.locator('#sect-lang .helpbox .hilfe-verweis a').getAttribute('href'), 'hilfe.html#b-lang');
+  assert.equal(await p.locator('#sect-lang .helpbox .hilfe-verweis a').getAttribute('href'), 'help.html#b-lang');
   // ohne Modus auf den Anfang der Hilfeseite statt auf einen Anker „-lang“, den es nicht gibt
   await p.click('#sect-lang .infobtn');
   await p.evaluate(() => { document.body.dataset.modus = ''; });
   await p.click('#sect-lang .infobtn');
-  assert.equal(await p.locator('#sect-lang .helpbox .hilfe-verweis a').getAttribute('href'), 'hilfe.html');
+  assert.equal(await p.locator('#sect-lang .helpbox .hilfe-verweis a').getAttribute('href'), 'help.html');
   await p.click('#h-a .infobtn');
   assert.equal(await p.locator('#h-a + .helpbox .hilfe-verweis, #h-a ~ .helpbox .hilfe-verweis').count(), 0);
   await hover_(p, '#knopf');

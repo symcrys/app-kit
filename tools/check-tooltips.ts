@@ -2,7 +2,7 @@
 // Elemente ohne `id` (z. B. Segmentknöpfe) und solche, die die App im Code erzeugt (`setTip`). Ergänzt
 // `pruefeTooltips` aus js/help.ts, das ohne Browser nur Elemente mit `id` in index.html sieht.
 //
-// Für die Browserläufe der Apps (in der App: pakete/gemeinsam/tools/tooltips-pruefen.ts), mit einer Seite von Playwright:
+// Für die Browserläufe der Apps (in der App: packages/shared/tools/check-tooltips.ts), mit einer Seite von Playwright:
 //
 //   const fehlend = await fehlendeTooltips(page, { ohne: ['#mein-knopf'] });
 //

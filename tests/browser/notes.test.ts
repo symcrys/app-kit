@@ -1,4 +1,4 @@
-// Abschnittsnummern und Verweise im Skript (abschnitte, js/skript-kern.ts; #85): Nummern in Überschriften und
+// Abschnittsnummern und Verweise im Skript (abschnitte, js/notes-core.ts; #85): Nummern in Überschriften und
 // Inhaltsverzeichnis, Verweise als Links mit Titel, Zitate anderer Werke und Links bleiben Text. Läuft in der CI im
 // Job „browser“; lokal: node --test tests/browser/*.test.ts (mit CHROMIUM_PFAD=<Pfad> ein vorhandener Chrome).
 import { test, before, after } from 'node:test';
@@ -17,7 +17,7 @@ let url = '';
 
 before(async () => {
   srv = await server(ROOT);
-  url = `http://127.0.0.1:${(srv.address() as import('node:net').AddressInfo).port}/tests/browser/skript.html`;
+  url = `http://127.0.0.1:${(srv.address() as import('node:net').AddressInfo).port}/tests/browser/notes.html`;
   const chrome = process.env.CHROMIUM_PFAD;
   browser = await chromium.launch(chrome ? { executablePath: chrome } : { channel: 'chromium' });
 });

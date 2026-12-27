@@ -3,7 +3,7 @@
 // kanonische Adresse, Open Graph und strukturierte Daten (JSON-LD, schema.org). Ohne Browser: liest das
 // HTML als Text. Aufruf im Test der App, je Seite:
 //
-//   assert.deepEqual(pruefeKopf(html, { adresse: 'https://manganite.github.io/<app>/skript.html' }), []);
+//   assert.deepEqual(pruefeKopf(html, { adresse: 'https://manganite.github.io/<app>/notes.html' }), []);
 //
 // Attribute dürfen in beliebiger Reihenfolge und Schreibweise stehen; Entitäten werden vor dem Vergleich
 // aufgelöst. Nicht geprüft: dass `og:site_name` auf allen Seiten einer App gleich ist, und der Inhalt der
@@ -17,7 +17,7 @@ export const DESCRIPTION_MAX = 160;
 /** Sprache und Region der Seiten (Open Graph) je Sprache der Seite; Deutsch in Schweizer Schreibung (Leitfaden Abschn. 3). */
 export const OG_LOCALE: Record<string, string> = { de: 'de_CH', en: 'en_GB' };
 /** Das Vorschaubild geteilter Links, relativ zum Ordner der App. */
-export const PREVIEW_IMAGE = 'icons/vorschau.png';
+export const PREVIEW_IMAGE = 'icons/preview.png';
 /** Felder, die das JSON-LD jeder Seite ausser Name, Beschreibung, Adresse und Sprache haben muss. */
 export const LD_FIELDS = ['learningResourceType', 'educationalLevel', 'author', 'license', 'isPartOf'];
 

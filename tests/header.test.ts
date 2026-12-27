@@ -1,9 +1,9 @@
-// Prüfung des Kopfs einer Seite (tools/kopf-pruefen.ts, Leitfaden Abschn. 9, Auffindbarkeit, #164).
+// Prüfung des Kopfs einer Seite (tools/check-header.ts, Leitfaden Abschn. 9, Auffindbarkeit, #164).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkHead, TITLE_MAX, DESCRIPTION_MAX } from '../tools/kopf-pruefen.ts';
+import { checkHead, TITLE_MAX, DESCRIPTION_MAX } from '../tools/check-header.ts';
 
-const URL_STATE = 'https://manganite.github.io/muster-app/skript.html';
+const URL_STATE = 'https://manganite.github.io/muster-app/notes.html';
 const TITLE = 'Skript: Muster-App &amp; mehr';
 const DESCRIPTION = 'Eine Beschreibung mit &quot;Anführungszeichen&quot; und genug Zeichen für die Prüfung der Länge.';
 const LD = {
@@ -34,7 +34,7 @@ function page(change: (html: string) => string = (h) => h) {
 <meta property="og:title" content="${TITLE}">
 <meta property="og:description" content="${DESCRIPTION}">
 <meta property="og:url" content="${URL_STATE}">
-<meta property="og:image" content="https://manganite.github.io/muster-app/icons/vorschau.png">
+<meta property="og:image" content="https://manganite.github.io/muster-app/icons/preview.png">
 <script type="application/ld+json">${JSON.stringify(LD)}</script>
 </head>
 <body><title>nicht im Kopf</title></body>
@@ -78,8 +78,8 @@ test('jede fehlende oder abweichende Angabe gibt einen Befund', () => {
     ['canonical falsch', (h) => h.replace(`<link rel="canonical" href="${URL_STATE}">`, '<link rel="canonical" href="https://manganite.github.io/muster-app/index.html">'), /canonical/],
     ['og:title abweichend', (h) => h.replace(`property="og:title" content="${TITLE}"`, 'property="og:title" content="Anders"'), /og:title ist Anders/],
     ['og:locale fehlt', (h) => h.replace(/<meta property="og:locale"[^>]*>/, ''), /og:locale ist nicht vorhanden/],
-    ['og:image relativ', (h) => h.replace('content="https://manganite.github.io/muster-app/icons/vorschau.png"', 'content="icons/vorschau.png"'), /og:image/],
-    ['og:image anderes Bild', (h) => h.replace('content="https://manganite.github.io/muster-app/icons/vorschau.png"', 'content="https://example.org/x.png"'), /og:image/],
+    ['og:image relativ', (h) => h.replace('content="https://manganite.github.io/muster-app/icons/preview.png"', 'content="icons/preview.png"'), /og:image/],
+    ['og:image anderes Bild', (h) => h.replace('content="https://manganite.github.io/muster-app/icons/preview.png"', 'content="https://example.org/x.png"'), /og:image/],
     ['Beschreibung doppelt', (h) => h.replace('<link rel="canonical"', `<meta name="description" content="${DESCRIPTION}">\n<link rel="canonical"`), /description"> steht 2-mal/],
     ['Titel nur im Inhalt', (h) => h.replace(`<title>${TITLE}</title>`, ''), /<title> fehlt/],
     ['JSON-LD null', (h) => h.replace(/(<script type="application\/ld\+json">)[\s\S]*?(<\/script>)/, '$1null$2'), /kein Objekt/],

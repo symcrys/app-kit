@@ -1,4 +1,4 @@
-// Export als ein Knopf mit Menü im Browser (exportMenue, js/seite.ts; Leitfaden Abschn. 4 und 5.1, #130): ARIA,
+// Export als ein Knopf mit Menü im Browser (exportMenue, js/page.ts; Leitfaden Abschn. 4 und 5.1, #130): ARIA,
 // Tastatur, Maus, Klick ausserhalb, Rückmeldung im Knopf, Grösse der Touch-Ziele. Läuft in der CI im Job „browser“;
 // lokal: node --test tests/browser/*.test.ts (Playwright mit Chromium, mit CHROMIUM_PFAD=<Pfad> ein vorhandener Chrome).
 import { test, before, after } from 'node:test';
@@ -202,7 +202,7 @@ test('Zwei Menüs auf einer Seite, Shift+Tab, Klick auf ein anderes Bedienelemen
   assert.deepEqual(await opened(), [false, false]);
   // ein zweites Menü für denselben Knopf und ein leeres sind Fehler
   assert.match(await p.evaluate(() => {
-    const { exportMenu } = ((window as unknown) as { exportMenu: typeof import('../../js/seite.ts').exportMenu });
+    const { exportMenu } = ((window as unknown) as { exportMenu: typeof import('../../js/page.ts').exportMenu });
     const k = (document.getElementById('export') as HTMLButtonElement);
     try { exportMenu(k, [{ text: 'x', tun: () => {} }]); return 'kein Fehler'; } catch (e) { return String(e); }
   }), /hat schon ein Menü/);

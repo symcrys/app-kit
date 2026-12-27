@@ -1,11 +1,11 @@
 // Gemeinsame Texte der Hilfeseite (Leitfaden Abschn. 5.3, #114): was für alle Apps der Familie gleich ist. Datendatei
 // (Leitfaden Abschn. 9): nur Literale, HTML erlaubt. Die App ergänzt einen Text mit `HilfeDaten.ergaenzungen[id]`
-// oder lässt ihn mit `HilfeDaten.ohne` weg; die Mechanik steht in js/hilfe-seite.ts.
+// oder lässt ihn mit `HilfeDaten.ohne` weg; die Mechanik steht in js/help-page.ts.
 //
 // Die Hilfeseite erklärt die Bedienung, nicht die Fachinhalte; für diese verweist sie ins Skript.
 
 import { t } from './language.ts';
-import type { HelpText } from './hilfe-seite.ts';
+import type { HelpText } from './help-page.ts';
 
 /** Überblick: Teile der App und die Familie (eine neue App ergänzt sich dort, Leitfaden Abschn. 10), nach dem Zweck der App. */
 export const OVERVIEW: readonly HelpText[] = [

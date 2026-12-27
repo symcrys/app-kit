@@ -1,5 +1,5 @@
 // Gemeinsame Regeln für ESLint (LEITFADEN.md, Abschn. 9), CI-Job `lint`. Jedes Repository hat eine eigene
-// `eslint.config.mjs`, die diese Basis lädt (in den Apps aus `pakete/gemeinsam/tools/`) und nur Ausnahmen ergänzt.
+// `eslint.config.mjs`, die diese Basis lädt (in den Apps aus `packages/shared/tools/`) und nur Ausnahmen ergänzt.
 // ESLint, @eslint/js, globals und typescript-eslint sind Entwicklungsabhängigkeiten der App: npm run lint
 
 import js from '@eslint/js';

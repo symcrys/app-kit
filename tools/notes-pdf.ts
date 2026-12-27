@@ -1,5 +1,5 @@
 // PDF-Fassung eines Skripts (A4) mit dem Browser Chromium über Playwright, für alle Apps der Familie.
-// Die App ruft skriptPDF() aus ihrem eigenen tools/skript-pdf.ts auf (Titel, Adresse, Vorbereitung).
+// Die App ruft skriptPDF() aus ihrem eigenen tools/notes-pdf.ts auf (Titel, Adresse, Vorbereitung).
 //
 // Die Seite wird über einen kleinen eingebauten Webserver geladen, die Abbildungen zeichnet derselbe Code wie online.
 // Für das PDF:
@@ -9,7 +9,7 @@
 // - Inhaltsverzeichnis vorn, jedes Kapitel auf neuer Seite, Lesezeichen, Kopf- und Fusszeile.
 //
 // Braucht Playwright mit Chromium (npm install --no-save playwright && npx playwright install chromium); mit
-// CHROMIUM_PFAD=<Pfad> ein vorhandener Chromium (wie tools/kontraste.ts und tools/hilfe-bilder.ts).
+// CHROMIUM_PFAD=<Pfad> ein vorhandener Chromium (wie tools/contrast.ts und tools/help-images.ts).
 
 import { createRequire } from 'node:module';
 import { server } from './server.ts';
@@ -56,7 +56,7 @@ const header_ = (links: string, right_: string) => `<div style="font: 7.5pt sans
  * @param optionen.chrome Pfad eines vorhandenen Chromium (Standard: CHROMIUM_PFAD, sonst der von Playwright)
  */
 export async function notesPDF({
-  root, out, base, titel: title, version, page: htmlFile = 'skript.html', prepare = async () => {},
+  root, out, base, titel: title, version, page: htmlFile = 'notes.html', prepare = async () => {},
   statisch = 'figure[data-kind="3d"]', remainders = '.lbl3d', interactive = [], css = '', chrome = process.env.CHROMIUM_PFAD,
 }: { root: string; out: string; base: string; titel: string; version: string; page?: string; prepare?: (page: import('playwright').Page) => Promise<void>; statisch?: string; remainders?: string; interactive?: string[]; css?: string; chrome?: string }): Promise<{ anzahl: number, fehler: string[] }> {
   const { chromium }: typeof import('playwright') = require('playwright');

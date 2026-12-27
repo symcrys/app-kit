@@ -7,7 +7,7 @@ import {
   LEVELS, candidates, count_, drag, spots, check,
   progressFrom, emptyProgress, noteDown, snapshot,
 } from './quiz-core.ts';
-import { $, input_, button, limitEnterKey } from './seite.ts';
+import { $, input_, button, limitEnterKey } from './page.ts';
 
 import type { Question, Generator, Chapter, Level, PosedQuestion, ImageOptions, ImageAnswer, Progress } from './quiz-core.ts';
 /**
@@ -24,10 +24,10 @@ const ALL_LEVELS: Level[] = [1, 2, 3];
  * bild(angabe, alt, opt): SVG (HTML) zu einer Bildangabe; opt.klein für Antwortbilder.
  * app, skript: Seiten der App und des Skripts (Links in der Rückmeldung).
  */
-export function initQuiz({ bank, generatorList = [], kapitel: chapter, speicher: storage, bild: image, app = 'index.html', skript: notes = 'skript.html' }: { bank: readonly Question[]; generatorList?: readonly Generator[]; kapitel: readonly Chapter[]; speicher: string; bild: (spec: string, alt: string | undefined, opt: ImageOptions) => string; app?: string; skript?: string }) {
+export function initQuiz({ bank, generatorList = [], kapitel: chapter, speicher: storage, bild: image, app = 'index.html', skript: notes = 'notes.html' }: { bank: readonly Question[]; generatorList?: readonly Generator[]; kapitel: readonly Chapter[]; speicher: string; bild: (spec: string, alt: string | undefined, opt: ImageOptions) => string; app?: string; skript?: string }) {
   const CHAPTERS = chapter;
   const PROGRESS = `${storage}-v1`;
-  // Elemente der Seite (Aufbau wie in vorlagen/app/quiz.html): $, eingabe, knopf aus seite.ts, geprüft
+  // Elemente der Seite (Aufbau wie in vorlagen/app/quiz.html): $, eingabe, knopf aus page.ts, geprüft
   const inputs = (id: string, sel: string) => ($(id).querySelectorAll(sel) as NodeListOf<HTMLInputElement>);
   const answerButtons = () => ($('antworten').querySelectorAll('.antwort') as NodeListOf<HTMLButtonElement>);
   /** Zeichenfläche einer Abbildung. */

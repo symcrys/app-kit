@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Testseite für tests/browser/export.test.ts: Export als Knopf mit Menü (exportMenue, js/seite.ts; #130) -->
+<!-- Testseite für tests/browser/export.test.ts: Export als Knopf mit Menü (exportMenue, js/page.ts; #130) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -21,7 +21,7 @@
   <button type="button" id="danach">Danach</button>
 </main>
 <script type="module">
-  import { exportMenu } from '/js/seite.ts';
+  import { exportMenu } from '/js/page.ts';
   window.calls = [];
   window.exportMenu = exportMenu; // für den Test eines zweiten Aufrufs
   exportMenu(/** @type {HTMLButtonElement} */ (document.getElementById('export')), [

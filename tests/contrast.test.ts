@@ -1,9 +1,9 @@
 // Kontraste der Farben aus css/base.css nach WCAG 2.2, hell und dunkel (Leitfaden Abschn. 5.4, #65). Geprüft werden die
-// Paare, die die gemeinsamen Stile verwenden; die gerenderten Seiten misst tools/kontraste.ts.
+// Paare, die die gemeinsamen Stile verwenden; die gerenderten Seiten misst tools/contrast.ts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { contrast, above, THRESHOLD } from '../tools/kontraste.ts';
+import { contrast, above, THRESHOLD } from '../tools/contrast.ts';
 
 const css = readFileSync(new URL('../css/base.css', import.meta.url), 'utf8');
 const colors = (block: string) => Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]));
@@ -28,14 +28,14 @@ const PAIRS: Pair[] = [
   // gewählte Tabs, Gruppen, Segmente, Tooltip: paper auf ink; gewähltes Werkzeug: paper auf accent
   pair('Text paper auf ink', 'paper', 'ink', THRESHOLD.text),
   pair('Text paper auf accent', 'paper', 'accent', THRESHOLD.text),
-  // Hilfeseite: Nummern der Bereiche (hilfe.css .hilfe-marken)
+  // Hilfeseite: Nummern der Bereiche (help.css .hilfe-marken)
   pair('Text paper auf accent2', 'paper', 'accent2', THRESHOLD.text),
   // Quiz: Buchstabe der richtigen bzw. falschen Antwort
   pair('Text paper auf ax2', 'paper', 'ax2', THRESHOLD.text),
   pair('Text paper auf ax6', 'paper', 'ax6', THRESHOLD.text),
   // Warnkasten (app.css): Überschrift in accent2 auf 8 % accent2 über surface
   pair('Text accent2 im Warnkasten', 'accent2', (f) => mix(f.accent2, 0.08, f.surface), THRESHOLD.text),
-  // getönte Kästen: Trenner Vertiefung (skript.css .teil, 13 % ax3, der dunkelste), Grundlagen (6 % fc3),
+  // getönte Kästen: Trenner Vertiefung (notes.css .teil, 13 % ax3, der dunkelste), Grundlagen (6 % fc3),
   // Hilfekasten (app.css .helpbox, 6 % accent über paper), Antworten im Quiz (9 % ax2, 8 % ax6 über paper);
   // jeweils muted und accent (Links) als Text
   ...[['Trenner', (f: Record<string, string>) => mix(f.ax3, 0.13, f.surface)],
