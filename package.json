@@ -24,6 +24,7 @@
     "./tools/eslint-base.mjs": "./tools/eslint-base.mjs",
     "./css/*": "./css/*",
     "./fonts/*": "./fonts/*",
+    "./icons/*": "./icons/*",
     "./package.json": "./package.json"
   },
   "bin": {
@@ -35,6 +36,7 @@
     "dist",
     "css",
     "fonts",
+    "icons",
     "tools/eslint-base.mjs",
     "CHANGELOG.md"
   ],

@@ -29,9 +29,14 @@ export const OVERVIEW: readonly HelpText[] = [
     title: t('Die App-Familie', 'The family of apps'),
     text: t(`<p>Die App gehört zu einer Familie von Lern-Apps zur Kristallographie mit derselben Bedienung. Bisher sind
       es <a href="https://manganite.github.io/stereography/">Stereographische Projektion</a> und Symmetrie in der Ebene.
-      Wo ein Thema in einer anderen App weitergeht, führt ein Link dorthin.</p>`, `<p>The app belongs to a family of learning apps for crystallography that are used in the same way. So far these
+      Wo ein Thema in einer anderen App weitergeht, führt ein Link dorthin.</p>
+      <p>Das Zeichen von symcrys ganz rechts in der Kopfzeile führt auf symcrys.org mit allen Apps. Ohne Internetverbindung
+      ist es ausgeblendet, auf sehr schmalen Telefonen fehlt es in der
+      App selbst.</p>`, `<p>The app belongs to a family of learning apps for crystallography that are used in the same way. So far these
       are <a href="https://manganite.github.io/stereography/">Stereographic Projection</a> and Symmetry in the Plane.
-      Where a topic continues in another app, a link leads there.</p>`),
+      Where a topic continues in another app, a link leads there.</p>
+      <p>The sign of symcrys at the right end of the header leads to symcrys.org with all apps. It is hidden while the
+      device is offline, and very narrow phones do not show it in the app itself.</p>`),
   },
 ];
 

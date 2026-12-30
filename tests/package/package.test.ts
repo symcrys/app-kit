@@ -27,7 +27,7 @@ const node = (code: string) => spawnSync(process.execPath, ['--input-type=module
 const names = (folder: string) => readdirSync(join(ROOT, folder)).filter((f) => f.endsWith('.ts')).map((f) => f.slice(0, -3));
 
 test('the package holds JavaScript, types, styles and fonts, no TypeScript sources and no tests', () => {
-  for (const f of ['dist/js/page.js', 'dist/js/page.d.ts', 'css/base.css', 'fonts/fonts.css', 'tools/eslint-base.mjs', 'LICENSE', 'README.md']) {
+  for (const f of ['dist/js/page.js', 'dist/js/page.d.ts', 'css/base.css', 'fonts/fonts.css', 'icons/symcrys.svg', 'tools/eslint-base.mjs', 'LICENSE', 'README.md']) {
     assert.ok(existsSync(join(installed, f)), f);
   }
   for (const f of ['js', 'tests', 'tools/server.ts', '.github']) assert.ok(!existsSync(join(installed, f)), f);
@@ -37,8 +37,8 @@ test('the package holds JavaScript, types, styles and fonts, no TypeScript sourc
 const INTERNAL = 'started-directly';
 const tools = () => names('tools').filter((n) => n !== INTERNAL);
 
-test('styles, fonts and the lint rules are exported', () => {
-  const specs = [...readdirSync(join(ROOT, 'css')).map((f) => `css/${f}`), ...readdirSync(join(ROOT, 'fonts')).map((f) => `fonts/${f}`), 'tools/eslint-base.mjs', 'package.json'];
+test('styles, fonts, icons and the lint rules are exported', () => {
+  const specs = [...readdirSync(join(ROOT, 'css')).map((f) => `css/${f}`), ...readdirSync(join(ROOT, 'fonts')).map((f) => `fonts/${f}`), ...readdirSync(join(ROOT, 'icons')).map((f) => `icons/${f}`), 'tools/eslint-base.mjs', 'package.json'];
   const r = node(`import { existsSync } from 'node:fs';\nimport { fileURLToPath } from 'node:url';
 for (const s of ${JSON.stringify(specs)}) if (!existsSync(fileURLToPath(import.meta.resolve('@symcrys/app-kit/' + s)))) throw new Error(s);`);
   assert.equal(r.status, 0, r.stderr);
