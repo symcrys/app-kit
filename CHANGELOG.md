@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); versions fol
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-30
+
 ### Added
 
 - A link back to the portal: `js/portal.ts` (`initPortalLink`), the class `.portal-link` in `css/base.css` and the
