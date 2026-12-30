@@ -23,7 +23,7 @@ test('no references to lecture, exercises or slides', () => {
 });
 
 test('quiz page: links into the notes and into the app open a new tab', () => {
-  const links = [...read('js/quiz-page.ts').matchAll(/<a href="\$\{(?:notes|app)\}[^>]*>/g)].map((m) => m[0]);
+  const links = [...read('js/quiz-page.ts').matchAll(/<a [^>]*?href="\$\{(?:notes|app)\}[^>]*>/g)].map((m) => m[0]);
   assert.ok(links.length >= 6, `${links.length} links`);
   for (const a of links) assert.match(a, /target="_blank" rel="noopener"/, a);
 });

@@ -10,11 +10,29 @@ export const LEARNING = ['help-page', 'help-shared', 'notes-core', 'quiz-core', 
 const js = new URL('../js/', import.meta.url);
 
 /** Every module that a source file names in an import or export, static or dynamic. */
-const imported = (source: string) => ts.preProcessFile(source, true, true).importedFiles.map((f) => f.fileName);
+function imported(source: string): string[] {
+  const found: string[] = [];
+  const visit = (node: ts.Node) => {
+    const spec = ts.isImportDeclaration(node) || ts.isExportDeclaration(node) ? node.moduleSpecifier
+      : ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword ? node.arguments[0]
+      : ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument) ? node.argument.literal : undefined;
+    // a computed address cannot be checked: listed as it is written, so that the test fails
+    if (spec) found.push(ts.isStringLiteralLike(spec) ? spec.text : spec.getText());
+    ts.forEachChild(node, visit);
+  };
+  visit(ts.createSourceFile('module.ts', source, ts.ScriptTarget.Latest, true));
+  return found;
+}
 
 test('imports are found in every form, also behind a comment sign in a string', () => {
-  const source = `const a = 'image/*';\nimport x from './x.ts';\nexport * from './y.ts';\nawait import('./z.ts'); /* import './not.ts' */`;
-  assert.deepEqual(imported(source), ['./x.ts', './y.ts', './z.ts']);
+  const source = `const a = 'image/*', b = /\\/*/g;
+import x from './a.ts';
+export * from './b.ts';
+export * as c from './c.ts';
+export type * as D from './d.ts';
+let e: import('./e.ts').E;
+await import('./f.ts'); /* import './not.ts' */`;
+  assert.deepEqual(imported(source), ['./a.ts', './b.ts', './c.ts', './d.ts', './e.ts', './f.ts']);
 });
 
 test('every module of js/ is either basics or learning', () => {
