@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); versions fol
 
 ## [Unreleased]
 
+### Added
+
+- A link back to the portal: `js/portal.ts` (`initPortalLink`), the class `.portal-link` in `css/base.css` and the
+  sign of symcrys in `icons/`. An app adds `<a class="portal-link" data-portal-link href="https://symcrys.org/"></a>`
+  to each header, and calls `initPortalLink()` after `initLanguage()`.
+- The shared help text on the family of apps names the link.
+
+## [0.1.0] - 2026-12-30
+
 First version, taken over from `packages/shared/` of the plane groups app 2.0.0.
 
 ### Changed (for an app that used `packages/shared/`)

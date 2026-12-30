@@ -115,5 +115,27 @@ a.linkcopy { text-decoration: none; display: inline-block; }
 .top .headtools { flex-wrap: wrap; justify-content: flex-end; }
 .top .headtools .linkcopy { white-space: nowrap; }
 @media (max-width: 420px) { .top .headtools { gap: 6px; } .top .headtools .linkcopy { padding-inline: 10px; } }
+/* Link back to the portal (js/portal.ts): the sign of symcrys at the right end of the header */
+.portal-link {
+  flex: none; display: inline-flex; align-items: center; justify-content: flex-end;
+  min-width: var(--target, 34px); height: var(--target, 30px); margin-left: 4px; border-left: 1px solid var(--line);
+}
+.portal-link::before { content: ''; width: 24px; height: 24px; background: url('../icons/symcrys.svg') center / contain no-repeat; }
+.portal-link[hidden] { display: none; }
+.top > .portal-link { margin-left: -12px; padding-left: 8px; }
+/* narrow: the sign stays in the line of the title, the tools get the line below */
+@media (max-width: 719px) {
+  .top:has(> .portal-link:not([hidden])) > .brand { flex: 1 1 0; min-width: 0; }
+  .top:has(> .portal-link:not([hidden])) > .headtools { order: 1; flex-basis: 100%; }
+  .headtools ~ .portal-link { order: 2; } /* app.css moves the tools behind everything else */
+  .top > .portal-link { order: 0; margin-left: -16px; margin-block: -4px; } /* next to the title, no higher than it */
+}
+/* small phones: room for the other controls of the header */
+@media (max-width: 389px) {
+  .portal-link { min-width: 32px; }
+  .headtools ~ .portal-link { margin-left: 0; }
+  .top > .portal-link { margin-left: -16px; }
+}
+@media print { .portal-link { display: none; } }
 /* Visible to screen readers only (e.g. announcements, supplementary text) */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
