@@ -1,10 +1,12 @@
 // The link back to the portal, symcrys.org: the sign of symcrys at the right end of the header, away from the icon of
-// the app. In the HTML of each page, as the last element of the header:
+// the app. The element in the HTML of each page:
 //
 //   <a class="portal-link" data-portal-link href="https://symcrys.org/"></a>
 //
-// The sign comes from css/base.css. In the app the link stands in the last column of its header, on notes, quiz and help
-// after `.headtools`, as a child of `header.top`; there it moves into the line of the title on narrow screens.
+// Where it goes: on notes, quiz and help as the last element inside `header.top > .headtools`; on narrow screens it is
+// then shown in the line of the title. In the app behind `.headtools`, in the same box (not inside it, where it would
+// disappear into the menu on a phone, and not as a further column of the header); on the smallest phones it is not
+// shown there. The sign and these rules come from css/base.css.
 //
 // The portal opens in the language of the page. It does not work offline, so the link is hidden while the device says it
 // is offline (a device in a network without internet does not say so).
