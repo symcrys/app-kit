@@ -2,7 +2,7 @@
 // `id` (e.g. segment buttons) and those that the app creates in code (`setTip`). Complements `checkTooltips` from
 // js/help.ts, which without a browser only sees elements with `id` in index.html.
 //
-// For the browser runs of the apps (in the app: packages/shared/tools/check-tooltips.ts), with a page of Playwright:
+// For the browser runs of the apps (`@symcrys/app-kit/tools/check-tooltips.js`), with a page of Playwright:
 //
 //   const missing = await missingTooltips(page, { without: ['#my-button'] });
 //

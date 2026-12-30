@@ -58,12 +58,13 @@ export type HelpQuestion = { id: string, question: string, answer: string, app?:
  * questions. addenda: HTML that is appended to a shared text (js/help-shared.ts, by id); replaced: HTML in place of the
  * body of a shared text (by id; the heading stays); without: shared texts that do not apply to the app. repo: GitHub repository (`owner/name`) for feedback. app: page of the app (default
  * index.html), notes: page of the notes (default notes.html), images: folder of the images (default help/), chapters:
- * chapters of the notes as in the quiz (#107). parts: further parts after the modes.
+ * chapters of the notes as in the quiz (#107). parts: further parts after the modes. ready: CSS selector of an element
+ * that only exists once the app has drawn (e.g. `#info *`); the tool for the images waits for it.
  */
 export type HelpData = { modes: HelpMode[], firstStepsList: Walkthrough[], experiments: Experiment[], purpose?: string,
   overview?: HelpArea, concepts?: HelpText[], areas?: HelpArea[], guides?: Walkthrough[],
   questions?: HelpQuestion[], addenda?: Record<string, string>, replaced?: Record<string, string>, without?: string[], repo?: string, app?: string,
-  notes?: string, images?: string, chapter?: readonly Chapter[], parts?: HelpPart[] };
+  notes?: string, images?: string, chapter?: readonly Chapter[], parts?: HelpPart[], ready?: string };
 /**
  * An image of the help page: file name (without folder), link address of the state, operating actions before it
  * (`previous` of the step: click on a selector or drag over points in fractions of its width and height), selectors of
@@ -466,7 +467,7 @@ export function checkHelp(d: HelpData, { html, files, links_ = [], pages = {} }:
     b.showIt.forEach((z) => element(z, b.source, !b.numbers, known));
     if (b.viewport) element(b.viewport, b.source, false, known);
     for (const h of b.open ?? []) element(h.click, `${b.source}, open`, false, known);
-    if (!files.includes(b.file)) error.push(`${b.source}: image ${b.file} is missing (node packages/shared/tools/help-images.ts)`);
+    if (!files.includes(b.file)) error.push(`${b.source}: image ${b.file} is missing (npm run help-images)`);
     for (const h of b.previous ?? []) {
       if ('click' in h) { element(h.click, `${b.source}, vorher`, true); continue; }
       element(h.drag, `${b.source}, vorher`, true);

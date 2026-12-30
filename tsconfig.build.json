@@ -1,0 +1,14 @@
+{
+  // The published package: JavaScript and types in dist/ (Node runs no TypeScript below node_modules)
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "allowJs": false,
+    "declaration": true,
+    "rewriteRelativeImportExtensions": true,
+    "newLine": "lf",
+    "rootDir": ".",
+    "outDir": "dist"
+  },
+  "include": ["js", "tools/*.ts"]
+}

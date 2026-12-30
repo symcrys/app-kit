@@ -1,14 +1,85 @@
 {
-  "name": "crystallography-shared",
-  "private": true,
-  "version": "0.26.0",
-  "description": "Gemeinsamer Code der Kristallographie-Apps: Seitengerüst, Hilfe, Quiz, Skript, Stile, Schriften und Werkzeuge",
+  "name": "@symcrys/app-kit",
+  "version": "0.1.0",
+  "description": "Shared code of the symcrys apps: page basics, help, quiz, notes, styles, fonts and tools",
   "license": "MIT",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/symcrys/app-kit.git"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24.0.0"
+  },
   "exports": {
-    "./js/*": "./js/*",
+    "./js/*.js": {
+      "types": "./dist/js/*.d.ts",
+      "default": "./dist/js/*.js"
+    },
+    "./tools/*.js": {
+      "types": "./dist/tools/*.d.ts",
+      "default": "./dist/tools/*.js"
+    },
+    "./tools/eslint-base.mjs": "./tools/eslint-base.mjs",
     "./css/*": "./css/*",
     "./fonts/*": "./fonts/*",
-    "./tools/*": "./tools/*"
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "app-kit-contrast": "dist/tools/contrast.js",
+    "app-kit-help-images": "dist/tools/help-images.js",
+    "app-kit-server": "dist/tools/server.js"
+  },
+  "files": [
+    "dist",
+    "css",
+    "fonts",
+    "tools/eslint-base.mjs",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "typecheck": "tsc -p .",
+    "lint": "eslint .",
+    "test": "node --import ./tests/german.ts --test tests/*.test.ts",
+    "test:browser": "node --test tests/browser/*.test.ts",
+    "test:package": "node --test tests/package/*.test.ts"
+  },
+  "peerDependencies": {
+    "@eslint/js": "^10.0.0",
+    "eslint": "^10.0.0",
+    "globals": "^17.0.0",
+    "playwright": "^1.63.0",
+    "typescript-eslint": "^8.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@eslint/js": {
+      "optional": true
+    },
+    "eslint": {
+      "optional": true
+    },
+    "globals": {
+      "optional": true
+    },
+    "playwright": {
+      "optional": true
+    },
+    "typescript-eslint": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.5",
+    "eslint": "10.17.0",
+    "globals": "17.14.0",
+    "playwright": "1.63.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0"
   }
 }

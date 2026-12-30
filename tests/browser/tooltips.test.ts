@@ -41,7 +41,7 @@ for (const [name, art] of ([['Chromium', chromium], ['Firefox', firefox], ['WebK
   test(`tooltip on a locked button with the mouse: ${name}`, async (t) => {
     let b: import('playwright').Browser;
     try { b = await startRun(art); } catch (e) {
-      t.skip(`${name} lässt sich nicht starten: ${String(e).split('\n').slice(0, 4).join(' ')}`);
+      t.skip(`${name} cannot be started: ${String(e).split('\n').slice(0, 4).join(' ')}`);
       return;
     }
     try {

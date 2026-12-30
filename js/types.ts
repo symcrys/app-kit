@@ -1,7 +1,7 @@
 // Shared types of the app family for the type check (tsconfig.json; shared guide §9). Types only, no run-time code; the
 // browser never loads this file. Use in an app:
 //
-//   import type { Vec3, Mat3, Direction, Normal } from 'crystallography-shared/js/types.ts';
+//   import type { Vec3, Mat3, Direction, Normal } from '@symcrys/app-kit/js/types.js';
 //
 // Vectors and matrices are arrays of fixed length; matrices row by row ([[a, b, c], [d, e, f], [g, h, i]]).
 //

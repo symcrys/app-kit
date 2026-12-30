@@ -1,5 +1,5 @@
 // Shared rules for ESLint (shared guide §9), CI job `lint`. Every repository has its own `eslint.config.mjs` that loads
-// this base (in the apps from `packages/shared/tools/`) and only adds exceptions. ESLint, @eslint/js, globals and
+// this base (in the apps from `@symcrys/app-kit/tools/eslint-base.mjs`) and only adds exceptions. ESLint, @eslint/js, globals and
 // typescript-eslint are development dependencies of the app: npm run lint
 
 import js from '@eslint/js';

@@ -101,7 +101,7 @@ test('check: missing elements, images, surplus images, unknown modes', () => {
   assert.deepEqual(f, [
     'mirror: unknown mode x',
     'Mode d: address has to start with #',
-    'firstSteps-a, Schritt 1: image firstSteps-a-1.png is missing (node packages/shared/tools/help-images.ts)',
+    'firstSteps-a, Schritt 1: image firstSteps-a-1.png is missing (npm run help-images)',
     'firstSteps-b, Schritt 1: element #tab-b is missing in the app',
     'firstSteps-c, Schritt 1: selector has to start with #id (.tabs button)',
     'empty: no parameters',
@@ -242,7 +242,7 @@ test('check of the guide: duplicate anchors and images, shared texts, addresses 
   ]);
   // markers of an area: element with ID is missing; image is missing; an area of an unknown mode has no image
   const g = checkHelp(FULL, { html: html.replace('<div id="info"></div>', ''), files: files.filter((d) => d !== 'a-sidebar.png') });
-  assert.deepEqual(g, ['layout: element #info is missing in the app', 'a-sidebar: image a-sidebar.png is missing (node packages/shared/tools/help-images.ts)']);
+  assert.deepEqual(g, ['layout: element #info is missing in the app', 'a-sidebar: image a-sidebar.png is missing (npm run help-images)']);
 });
 
 test('shared texts: unique ids, title and text, no references to lecture or slides', () => {

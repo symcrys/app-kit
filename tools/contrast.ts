@@ -1,8 +1,9 @@
+#!/usr/bin/env node
 // Measure contrasts according to WCAG 2.2 (shared guide §5.4, #65): text (1.4.3) and graphics (1.4.11), light and dark.
 //
-//   npm run build && node packages/shared/tools/contrast.ts [folder] [page …]
+//   npm run build && npx app-kit-contrast [folder] [page …]
 //
-// Folder: absolute or starting with “.”, the built app (default: dist/ of the repository). Pages relative to it, without
+// Folder: absolute or starting with “.”, the built app (default: dist/ of the working folder). Pages relative to it, without
 // them every HTML page of the folder; a page may carry a state (`index.html#m=design`). Output: per page and colour scheme the
 // findings, grouped by colour pair; exit code 1 if a text misses the threshold (graphics are decided by looking through
 // them).
@@ -23,9 +24,9 @@
 
 import { existsSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, isAbsolute, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { isAbsolute, resolve } from 'node:path';
 import { server } from './server.ts';
+import { startedDirectly } from './started-directly.ts';
 
 /**
  * Thresholds according to WCAG 2.2: text 4.5, large text 3 (1.4.3), graphics and controls 3 (1.4.11). Labels in
@@ -271,14 +272,14 @@ function grouped(list: any[], extra: (x: any) => string = () => '') {
 }
 
 /** The built app: measured when no folder is given. */
-export const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'dist');
+export const DIST = resolve('dist');
 
 /** The HTML pages of a folder, none if the folder is missing. */
 export function pagesOf(root: string) {
   return existsSync(root) ? readdirSync(root).filter((f) => f.endsWith('.html')).sort() : [];
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (startedDirectly(import.meta.url)) {
   const args = process.argv.slice(2);
   // folder: absolute path or path starting with “.”; pages are relative to it
   const root = resolve(args[0] && (isAbsolute(args[0]) || args[0].startsWith('.')) ? args.shift() ?? '' : DIST);

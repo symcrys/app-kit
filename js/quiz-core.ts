@@ -15,7 +15,7 @@
 //   id, level, chapter, status }; one candidate is created per parameter.
 //
 // The types for this (Question, Generator, Chapter etc.) are below; an app imports them with
-//   import type { Question, Generator, Chapter } from 'crystallography-shared/js/quiz-core.ts';
+//   import type { Question, Generator, Chapter } from '@symcrys/app-kit/js/quiz-core.js';
 
 import { t } from './language.ts';
 

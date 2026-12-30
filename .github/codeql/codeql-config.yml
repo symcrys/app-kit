@@ -1,0 +1,3 @@
+# Tests are not checked by CodeQL.
+paths-ignore:
+  - tests

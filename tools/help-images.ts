@@ -1,18 +1,21 @@
+#!/usr/bin/env node
 // Create the images of the help page (shared guide §5.3, #24, #114): sections of the app in light mode. Per step of an
 // instruction with `showIt` the control framed, per area for reference the elements with numbered markers (number in
 // the order of the entries).
 //
-//   npm run help-images            (in the folder of the app: builds the app and photographs dist/)
+//   app-kit-help-images [--lang de]      (in the folder of the app, after its build: photographs dist/)
 //
 // One run per language; with --lang de the German texts of the data are read and the app is opened in German.
 //
 // Reads the data of the help page from js/help-data.ts of the app (export HELP, type HelpData from
-// packages/shared/js/help-page.ts), opens the app per image with its address (`helpImages`), opens closed sections
+// the library's js/help-page.ts), opens the app per image with its address (`helpImages`), waits until it has drawn
+// (`ready` in the data: an element that only then exists), opens closed sections
 // around the elements (the heading of a section leaves it closed), performs `previous` of the step (clicks, dragging),
 // marks them and cuts out the section: `viewport` of the area, otherwise the block around the elements (card, panel or
 // header), with a margin. If the section is higher than the window or has a scroll area of its own (sidebar), the
 // window is made so high that it fits completely. Output under public/<images> (default help/); images that are no
-// longer needed or are not created are deleted by the tool. Width 1280 px, deviceScaleFactor 2, service worker blocked.
+// longer needed are deleted by the tool; if an image cannot be created, the existing one stays and the tool reports
+// it (exit code 1). Width 1280 px, deviceScaleFactor 2, service worker blocked.
 // If there is no room for the number to the left of a large numbered block (overview image: blocks at the edge and
 // close to each other), the page gets for this image only a margin on the left and larger gaps between the panels
 // (SPACE), so that the numbers stand next to them on the left instead of on the frame line (Thomas, 15.11.2026, #114).
@@ -21,21 +24,17 @@
 
 import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { server } from './server.ts';
+import { startedDirectly } from './started-directly.ts';
 
 import type { HelpData } from '../js/help-page.ts';
 
-// help-page.ts is in packages/shared/js/ (this file in packages/shared/tools/)
-const here = dirname(fileURLToPath(import.meta.url));
-const core = [join(here, '../js/help-page.ts'), join(here, '../../packages/shared/js/help-page.ts')].find((p) => existsSync(p));
-if (!core) throw new Error('help-page.ts not found (neither ../js/ nor ../../packages/shared/js/)');
 // language of the run; before any import of texts, because these are fixed at load time
 const lang = process.argv[process.argv.indexOf('--lang') + 1] === 'de' ? 'de' : 'en';
 if (process.argv.includes('--lang')) (globalThis as { LANGUAGE_OVERRIDE?: string }).LANGUAGE_OVERRIDE = lang;
-const coreModule: typeof import('../js/help-page.ts') = await import(pathToFileURL(core).href);
-const helpImages = coreModule.helpImages;
+const { helpImages } = await import('../js/help-page.ts');
 
 /** Blocks whose section an image shows (the nearest around the element) if the area names no `viewport`. */
 export const BUILDING_BLOCK = '.card, .panel, header.top';
@@ -47,6 +46,8 @@ const MARK = '#bc3f0c';
 const SPACE = 30;
 /** Window: width, and height that the window gets at most (for tall sections). */
 const WIDTH = 1280, HEIGHT = 900, HEIGHT_MAX = 4000;
+/** How long the app may take at most until the element `ready` is there (milliseconds). */
+const READY_MS = 15000;
 
 /**
  * Create images. root: folder of the built app; target_: folder under which the images are; data: data of the help
@@ -75,7 +76,12 @@ export async function makeHelpImages({ root, target_ = root, data, chrome = proc
         const urlState = new URL((b.page ?? app) + b.urlState, basis);
         urlState.searchParams.set('lang', lang);
         await page.goto(urlState.href, { waitUntil: 'load' });
-        await page.evaluate(() => document.fonts.ready);
+        if (data.ready) {
+          await page.waitForSelector(data.ready, { state: 'attached', timeout: READY_MS })
+            .catch(() => { throw new Error(`app not ready: no element ${data.ready} under ${b.urlState}`); });
+        }
+        // fonts only now: the browser loads them when drawn text needs them; the layout triggers that
+        await page.evaluate(() => { document.body.getBoundingClientRect(); return document.fonts.ready; });
         // clicks that lead to the view (e.g. a step of a unit); what they load (notes, questions) has to be there
         for (const h of b.open ?? []) await page.click(h.click, { timeout: 10000 });
         if (b.open) {
@@ -220,9 +226,9 @@ export async function makeHelpImages({ root, target_ = root, data, chrome = proc
         files.push(b.file);
         if (console_.length) error.push(`${b.source}: errors of the page: ${console_.join('; ')}`);
       } catch (e) {
-        // do not leave an old image in place: checkHelp() reports the missing one, an outdated one would go unnoticed
-        rmSync(join(folder, b.file), { force: true });
-        error.push(`${b.source}: ${e instanceof Error ? e.message : String(e)}`);
+        // the existing image stays; whether it is still right is open, hence the message names it
+        const old = existsSync(join(folder, b.file)) ? ` (existing image ${b.file} not renewed)` : '';
+        error.push(`${b.source}: ${e instanceof Error ? e.message : String(e)}${console_.length ? `; errors of the page: ${console_.join('; ')}` : ''}${old}`);
       } finally {
         await ctx.close();
       }
@@ -238,7 +244,7 @@ export async function makeHelpImages({ root, target_ = root, data, chrome = proc
 }
 
 // started directly: in the folder of the app
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (startedDirectly(import.meta.url)) {
   const app = resolve('.');
   const module_: { HELP?: HelpData } = await import(pathToFileURL(join(app, 'src/help-data.ts')).href);
   if (!module_.HELP) { console.error('src/help-data.ts does not export HELP'); process.exit(2); }
