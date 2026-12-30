@@ -7,12 +7,15 @@
      div.appName      img, h1, div.areas (buttons #area-explore, #area-learn; on a phone links a instead of “Learn”)
      div.modeSlot     the tabs of the modes, or their menu details#m-mode
      div.headerEnd    button#menu-button, div.headtools, a.portal-link (js/portal.js)
+                      in headtools: .linkcopy buttons and links, a.helpbtn, details.expand, button#reset-all
 
+   The app's script opens and closes “☰ Menu”: it sets the class “opened” on header.header and aria-expanded on
+   #menu-button. Without it the tools in div.headtools cannot be reached on narrow and low windows.
    The look of the buttons and menus in the header (.button, .expand, .menu) is the app's. js/phone.js marks a phone as
    html[data-phone] and, held sideways, as html[data-sideways]. */
 
 /* Colours of the family (DESIGN.md) that the header needs and base.css does not define; an app may set its own after this
-   file */
+   file, for light and for dark */
 :root { --card: #ffffff; --ctl: #12304d; --ctl-ink: #ffffff; --header: 53px; }
 @media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { --card: #151c23; --ctl: #e5ebf1; --ctl-ink: #0e1318; }
