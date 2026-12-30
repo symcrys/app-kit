@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); versions fol
 
 ## [Unreleased]
 
+### Added
+
+- `css/header.css`: the header of the app view (name, areas, modes, menus, link to the portal) and how it wraps on
+  narrow windows, touch, phones and phones held sideways, taken over from the plane groups app without a change of
+  its look. Import it after `css/app.css` and before the app's own styles; the markup is described in its head. An
+  app that takes it over removes its own copy of these rules. The file also sets `--card`, `--ctl`, `--ctl-ink` and
+  `--header`.
+
 ## [0.2.0] - 2026-12-30
 
 ### Added
