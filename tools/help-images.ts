@@ -7,7 +7,7 @@
 //
 // One run per language; with --lang de the German texts of the data are read and the app is opened in German.
 //
-// Reads the data of the help page from js/help-data.ts of the app (export HELP, type HelpData from
+// Reads the data of the help page from src/help-data.ts of the app (export HELP, type HelpData from
 // the library's js/help-page.ts), opens the app per image with its address (`helpImages`), waits until it has drawn
 // (`ready` in the data: an element that only then exists), opens closed sections
 // around the elements (the heading of a section leaves it closed), performs `previous` of the step (clicks, dragging),

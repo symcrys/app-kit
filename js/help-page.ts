@@ -1,7 +1,7 @@
 // Help page of an app (shared guide §5.3, #24, #114): a manual for operating it. Structure (decision of Thomas,
 // 15.11.2026): overview (purpose, parts, modes, layout of the workbench), operating concepts, per mode a reference
 // (sidebar, panels, data panel), instructions and experiments, then typical questions and finally link, storage,
-// offline, export, devices and keyboard. Shared texts in js/help-shared.ts, those of the app in its js/help-data.ts
+// offline, export, devices and keyboard. Shared texts in js/help-shared.ts, those of the app in its src/help-data.ts
 // (type HelpData), the page itself in help.html.
 //
 // Images: tools/help-images.ts creates them in light mode under help/: per step of an instruction with `showIt` a

@@ -25,6 +25,8 @@ organisation: [symcrys/.github](https://github.com/symcrys/.github).
 - Apps depend on the exports of `package.json`, the CSS class names and variables, the names in browser
   storage and the parameters in addresses. A change that breaks one of these says so in the changelog.
 - Calculations that the `symcrys` package can do come from it; this package holds none of its own.
+- Every statement about the subject in shared texts has a source (section, page or figure); the
+  maintainer approves the subject matter.
 - No runtime dependency; a new one, or a new peer dependency, only with the maintainer's consent.
 - The apps are static: no data to third parties, no external fonts or scripts.
 - Public repository: nothing private. On the maintainer's computer commit with the GitHub noreply

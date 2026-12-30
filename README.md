@@ -26,6 +26,7 @@ npm install --save-exact @symcrys/app-kit
 ```ts
 import { t } from '@symcrys/app-kit/js/language.js';
 import { initQuiz } from '@symcrys/app-kit/js/quiz-page.js';
+import '@symcrys/app-kit/fonts/fonts.css';
 import '@symcrys/app-kit/css/base.css';
 ```
 
@@ -44,8 +45,8 @@ Commands, in the folder of the app after its build:
 | Command | What |
 |---|---|
 | `app-kit-server [folder] [port]` | serves a folder as the web host does |
-| `app-kit-contrast [folder] [page …]` | measures contrasts of the built pages (WCAG 2.2) |
-| `app-kit-help-images [--lang de]` | takes the images of the help page from `dist/`; reads `src/help-data.ts`, so it needs a Node that runs TypeScript |
+| `app-kit-contrast [folder] [page …]` | measures contrasts of the built pages (WCAG 2.2); the folder is absolute or starts with `.` (default `./dist`) |
+| `app-kit-help-images [--lang de]` | takes the images of the help page from `dist/`; writes them to `public/help/` and removes other `.png` files there; reads `src/help-data.ts`, so it needs a Node that runs TypeScript |
 
 ## Development
 
