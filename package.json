@@ -1,6 +1,6 @@
 {
   "name": "@symcrys/app-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Shared code of the symcrys apps: page basics, help, quiz, notes, styles, fonts and tools",
   "license": "MIT",
   "type": "module",

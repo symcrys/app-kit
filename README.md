@@ -3,8 +3,8 @@
 The shared code of the symcrys apps: page basics, help, quiz, notes, styles, fonts and tools. The npm
 package is `@symcrys/app-kit`; an app pins one version.
 
-**Not yet published to npm.** In development: names, styles and storage keys can still change between
-minor versions.
+Published on [npm](https://www.npmjs.com/package/@symcrys/app-kit). In development: names, styles and
+storage keys can still change between minor versions.
 
 ## What it holds
 
