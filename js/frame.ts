@@ -9,18 +9,20 @@
 //         <div class="links">                            the column of the drawings; .info beside it
 //           <div class="figs">
 //             <div class="figswitch" role="group"><button type="button" data-fig="a" aria-pressed="true">…</button>…</div>
-//             <div class="panel card p-a">
+//             <div class="panel card p-a" style="padding:0">
 //               <div class="panel-head"><span class="t">…</span>
 //                 <div class="headerButtons"><button type="button" class="sym" data-large="a" aria-pressed="false">…</button></div>
 //               </div>
 //               <svg class="image">…</svg>
 //             </div>
-//             <div class="panel card p-b">…</div>
+//             <div class="panel card p-b" style="padding:0">…</div>
 //             <div class="legend" id="legend"></div>
 //           </div>
 //         </div>
 //       </div>
 //     </div></main>
+//
+// (.card gives the panel its look; its padding, from css/menus.css, is taken off on the element)
 //
 // and, in the toolbar, button#fullscreen-on and button.back#fullscreen-off (css/frame.css shows it in full screen only).
 
