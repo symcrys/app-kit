@@ -9,9 +9,9 @@
      div.headerEnd    button#menu-button, div.headtools, a.portal-link (js/portal.js)
                       in headtools: .linkcopy buttons and links, a.helpbtn, details.expand, button#reset-all
 
-   The app's script opens and closes “☰ Menu”: it sets the class “opened” on header.header and aria-expanded on
+   “☰ Menu” is opened and closed by setUpMenus (js/menus.js): the class “opened” on header.header and aria-expanded on
    #menu-button. Without it the tools in div.headtools cannot be reached on narrow and low windows.
-   The look of the buttons and menus in the header (.button, .expand, .menu) is the app's. js/phone.js marks a phone as
+   The look of the buttons and menus in the header (.button, .expand, .menu) is css/menus.css. js/phone.js marks a phone as
    html[data-phone] and, held sideways, as html[data-sideways]. */
 
 /* Colours of the family (DESIGN.md) that the header needs and base.css does not define; an app may set its own after this

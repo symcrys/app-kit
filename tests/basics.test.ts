@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import ts from 'typescript';
 
-export const BASICS = ['format', 'help', 'language', 'page', 'phone', 'portal', 'theme', 'types'];
+export const BASICS = ['format', 'help', 'language', 'menus', 'page', 'phone', 'portal', 'theme', 'types'];
 export const LEARNING = ['help-page', 'help-shared', 'notes-core', 'quiz-core', 'quiz-page', 'walkthrough'];
 const js = new URL('../js/', import.meta.url);
 
