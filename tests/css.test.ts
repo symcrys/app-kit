@@ -23,6 +23,15 @@ test('every colour of the light mode has a dark counterpart, the same in both da
   for (const k of Object.keys(darkSystem)) assert.ok(k in light, `--${k} only dark`);
 });
 
+test('header.css: its colours are the same in both dark blocks', () => {
+  const header = readFileSync(new URL('../css/header.css', import.meta.url), 'utf8');
+  const blocks = [...header.matchAll(/:root[^{}]*\{([^{}]*--ctl:[^{}]*)\}/g)].map((m) => vars(m[1]));
+  assert.equal(blocks.length, 3);
+  const [l, system, toggle] = blocks;
+  assert.deepEqual(system, toggle);
+  for (const k of Object.keys(system)) assert.ok(k in l, `--${k} only dark`);
+});
+
 test('colours of the symmetry are present (same meaning in all apps)', () => {
   for (const k of ['ax2', 'ax3', 'ax4', 'ax6', 'dir1', 'dir2', 'dir3', ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `fc${i}`)]) assert.ok(k in light, k);
 });
