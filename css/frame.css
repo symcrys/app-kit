@@ -8,7 +8,7 @@
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .back { display: none; } /* “leave full screen”, shown in full screen only */
 .p-a, .p-b, .info { grid-area: auto; } /* app.css puts named areas of its own layout */
-.links { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+:where(.workspace) > .links { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
 .figs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 8px; }
 .figs > .legend { grid-column: 1 / -1; border: 0; padding: 0 2px; gap: 2px 12px; font-size: 12px; color: var(--muted); }
 .figs > .figswitch { grid-column: 1 / -1; justify-self: center; }
@@ -48,10 +48,11 @@ body.fullscreen .back { display: inline-flex; flex: none; }
 body.fullscreen { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
 body.fullscreen .work { height: 100%; max-width: none; padding: 8px; }
 body.fullscreen .workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
-body.fullscreen .links { min-height: 0; }
+body.fullscreen :where(.workspace) > .links { min-height: 0; }
 body.fullscreen .figs { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
 body.fullscreen .figs > .panel { min-height: 0; grid-row: 1; }
 body.fullscreen .figs > .legend { height: auto; min-height: 0; max-height: 72px; overflow: auto; }
+body.fullscreen .image { flex: 1; min-height: 0; height: 0; max-height: none; aspect-ratio: auto; }
 @media (orientation: portrait) and (min-width: 720px) {
   body.fullscreen:not(.large-a):not(.large-b) .figs { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto; }
   body.fullscreen:not(.large-a):not(.large-b) .figs > .p-b { grid-row: 2; }
@@ -80,14 +81,16 @@ body.fullscreen .figs > .legend { height: auto; min-height: 0; max-height: 72px;
   .figs { position: static; }
   .image { width: 100%; max-height: calc(100dvh - 20px); }
 }
-/* width of the column of the drawing; --side is also read by header.css and menus.css */
+/* width of the column of the drawing; --side is also read by menus.css */
 html[data-sideways] { --col: min(100dvh, 46vw); --side: calc(var(--col) + env(safe-area-inset-left, 0px)); }
 html[data-sideways] body { padding: 0 env(safe-area-inset-right, 0px) 0 var(--side); }
 html[data-sideways] .workspace { display: flex; flex-flow: row wrap; align-content: flex-start; gap: 6px 8px; }
-html[data-sideways] :is(.links, .figs) { display: contents; }
+html[data-sideways] :is(:where(.workspace) > .links, .figs) { display: contents; }
 html[data-sideways] .figs > * { order: -2; }
 html[data-sideways] .figs > .figswitch { display: flex; width: max-content; margin: 0; }
 html[data-sideways] .figs > .panel { position: fixed; z-index: 5; top: 0; bottom: env(safe-area-inset-bottom, 0px); left: env(safe-area-inset-left, 0px); width: var(--col); margin: 0; border-radius: 0; border-width: 0 1px 0 0; }
+/* the drawing: a column of the height of the screen */
+html[data-sideways] .figs > .panel.card > .image { flex: 1 1 0; width: 100%; height: 0; min-height: 0; max-height: none; aspect-ratio: auto; }
 html[data-sideways] body[data-fig="a"] .figs > .p-b, html[data-sideways] body[data-fig="b"] .figs > .p-a { display: none; }
 html[data-sideways] .figs > .panel > .panel-head { position: absolute; top: 4px; right: 4px; bottom: auto; padding: 0; border: 0; z-index: 4; }
 html[data-sideways] .figs > .panel > .panel-head > .t { display: none; }

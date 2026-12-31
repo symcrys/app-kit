@@ -4,13 +4,23 @@
 // The markup the functions expect:
 //
 //   <body data-fig="a">                                  the drawing a narrow window shows
-//     …
-//     <div class="figs">
-//       <div class="figswitch" role="group"><button type="button" data-fig="a" aria-pressed="true">…</button>…</div>
-//       <div class="panel p-a">… <button type="button" data-large="a" aria-pressed="false">…</button> …</div>
-//       <div class="panel p-b">…</div>
-//       <div class="legend" id="legend"></div>
-//     </div>
+//     <main><div class="work">
+//       <div class="workspace">
+//         <div class="links">                            the column of the drawings; .info beside it
+//           <div class="figs">
+//             <div class="figswitch" role="group"><button type="button" data-fig="a" aria-pressed="true">…</button>…</div>
+//             <div class="panel card p-a">
+//               <div class="panel-head"><span class="t">…</span>
+//                 <div class="headerButtons"><button type="button" class="sym" data-large="a" aria-pressed="false">…</button></div>
+//               </div>
+//               <svg class="image">…</svg>
+//             </div>
+//             <div class="panel card p-b">…</div>
+//             <div class="legend" id="legend"></div>
+//           </div>
+//         </div>
+//       </div>
+//     </div></main>
 //
 // and, in the toolbar, button#fullscreen-on and button.back#fullscreen-off (css/frame.css shows it in full screen only).
 
