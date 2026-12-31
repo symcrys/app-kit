@@ -13,7 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); versions fol
   app without a change of its look or behaviour: menus that close each other, sheets on narrow windows and phones,
   “☰ Menu” of the header, the mode menu and the place of “Reset”, switches and split switches, the choice of a group,
   and a button that asks before it acts (`setUpMenus`, `setUpPlacement`, `keepDrawingInSight`, `openUnasked`,
-  `plainSectionHeads`, `confirmTwice`). Import the styles after `css/header.css`; the markup is described in the heads
+  `closeMenus`, `plainSectionHeads`, `confirmTwice`). Import the styles after `css/header.css`; the markup is described in the heads
   of the two files. An app that takes them over removes its own copy, including its `.card` rule, which `menus.css`
   now holds: every card then has its look (card background, radius 12, padding 8 × 12), not the one of `app.css`.
 
