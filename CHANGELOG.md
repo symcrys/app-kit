@@ -5,6 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); versions fol
 
 ## [Unreleased]
 
+### Added
+
+- `css/menus.css` and `js/menus.js`: the menus of the app view and its toolbar line, taken over from the plane groups
+  app without a change of its look or behaviour: menus that close each other, sheets on narrow windows and phones,
+  “☰ Menu” of the header, the mode menu and the place of “Reset”, switches and split switches, the choice of a group,
+  and a button that asks before it acts (`setUpMenus`, `setUpPlacement`, `keepDrawingInSight`, `openUnasked`,
+  `plainSectionHeads`, `confirmTwice`). Import the styles after `css/header.css`; the markup is described in the heads
+  of the two files. An app that takes them over removes its own copy, including its `.card` rule, which `menus.css`
+  now holds.
+
 ## [0.3.0] - 2026-12-31
 
 ### Added

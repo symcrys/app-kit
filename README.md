@@ -10,7 +10,7 @@ storage keys can still change between minor versions.
 
 | Part | Modules | For |
 |---|---|---|
-| Basics | `js/language`, `js/theme`, `js/page`, `js/format`, `js/help`, `js/phone`, `js/portal`, `js/types`; `css/base.css`, `css/app.css`, `css/header.css`; `fonts/`, `icons/` | any repository that wants the look and behaviour of the family |
+| Basics | `js/language`, `js/theme`, `js/page`, `js/format`, `js/help`, `js/menus`, `js/phone`, `js/portal`, `js/types`; `css/base.css`, `css/app.css`, `css/header.css`, `css/menus.css`; `fonts/`, `icons/` | any repository that wants the look and behaviour of the family |
 | Learning | `js/quiz-core`, `js/quiz-page`, `js/notes-core`, `js/walkthrough`, `js/help-page`, `js/help-shared`; `css/quiz.css`, `css/notes.css`, `css/help.css` | the learning apps |
 | Tools | `tools/server`, `tools/contrast`, `tools/help-images`, `tools/notes-pdf`, `tools/moodle`, `tools/check-header`, `tools/check-tooltips`, `tools/eslint-base.mjs` | building and checking an app |
 

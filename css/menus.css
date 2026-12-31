@@ -1,0 +1,140 @@
+/* Menus and the toolbar line of the app view: buttons, menus (details.expand > .menu), sheets on narrow screens and
+   phones, switches (.chip.check), split switches and the choice of a group. Import after app.css and header.css.
+   The script is js/menus.js; the markup is described there. Classes of the toolbar:
+
+     .bars > .line.modes      the toolbar line
+       .line.choice           the choice on the left: h2, .step, details.groupChoice
+       .right                 switches and menus on the right: .chips with label.chip.check and .split
+   .button with .wide and .narrow shows a short label or an icon where the line gets narrow.
+
+   Menus carry the class “card” as well (<div class="menu card">): the card rule is here, between the look of a menu
+   and the sheets, so that the padding of the card holds for a menu and the corners of a sheet hold for both. An app
+   that takes this file over removes its own “.card” rule. */
+
+/* Buttons and menus */
+.button, .expand > summary, .header a.linkcopy, .header button.linkcopy {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: var(--target, 32px); padding: 4px 11px;
+  border: 1px solid var(--line); border-radius: 7px; background: var(--card); color: var(--ink); cursor: pointer;
+  font: 500 13px var(--font-ui); text-decoration: none; white-space: nowrap;
+}
+.expand { position: relative; }
+.expand > summary { list-style: none; -webkit-user-select: none; user-select: none; }
+.expand > summary::-webkit-details-marker { display: none; }
+.expand > summary::after { content: '▾'; content: '▾' / ''; font-size: 0.75em; }
+.expand[open] > summary { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
+.menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; width: 300px; max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 140px); overflow: auto; overscroll-behavior: contain; padding: 10px 12px; text-align: left;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 28px rgb(0 0 0 / 0.22);
+}
+.menu.free { overflow: visible; }
+.menu .stack { gap: 10px; }
+/* the sections of a menu have a plain heading (the menu is what opens and closes); only “View” on a phone folds them */
+html:not([data-phone]) .menu .sect > summary { pointer-events: none; }
+html:not([data-phone]) .menu .sect > summary::after { display: none; }
+.menu .sect + .sect, .menu .sect ~ .sect { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 10px; }
+
+/* Cards: boxes of the view, and the menus */
+.card { background: var(--card); border-radius: 12px; padding: 8px 12px; min-width: 0; }
+.sheet-to { display: flex; justify-content: flex-end; margin: -2px 0 6px; }
+.groupChoice .sheet-to { display: none; } /* only where the menu covers the screen */
+
+.line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.modes .right { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip.check { display: inline-flex; gap: 0; min-height: var(--target, 32px); padding: 4px 11px; border: 1px solid var(--line); border-radius: 7px;
+  background: var(--card); font: 500 13px var(--font-ui); -webkit-user-select: none; user-select: none; }
+.chip.check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chip.check:has(input:checked) { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
+.chip.check:has(input:focus-visible) { outline: 2px solid var(--link, var(--accent)); outline-offset: 2px; }
+
+/* Split switches: the name switches on and off, ▾ opens the options that belong to it */
+.split { display: inline-flex; position: relative; }
+.split > .chip.check { border-radius: 7px 0 0 7px; }
+.split > .options { position: static; display: flex; }
+.split .options > summary { justify-content: center; min-width: 30px; padding: 0; border-left-width: 0; border-radius: 0 7px 7px 0; }
+.split .options > summary::after { font-size: 12px; }
+.split .options > .menu { width: 270px; }
+/* “Reset” asks before it deletes everything (frame.ts, confirmTwice) */
+.resetSlot { display: inline-flex; }
+.button.armed { border-color: var(--accent2); color: var(--accent2); font-weight: 600; }
+
+/* One toolbar line: choice of the group or preset on the left, switches and menus on the right */
+.bars > .line.modes { flex-wrap: nowrap; min-height: 44px; }
+.modes .right { flex-wrap: nowrap; }
+.choice { position: relative; flex: none; flex-wrap: nowrap; gap: 4px; }
+.choice h2 { display: flex; align-items: center; margin: 0; font: 600 11px var(--font-ui); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.step { min-width: 34px; font-size: 17px; }
+.groupChoice > summary { justify-content: space-between; gap: 8px; min-width: 96px; font: 600 17px var(--font-display); }
+.groupChoice > .menu { left: -40px; right: auto; width: 470px; }
+.groupChoice .menu h2 { margin-bottom: 8px; }
+.modes .right .chips { flex-wrap: nowrap; }
+.modes .chip.check, .modes .button { white-space: nowrap; }
+
+/* short labels where the line gets narrow */
+.button .narrow, .expand > summary .narrow { display: none; }
+.expand > summary svg.narrow { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 1099px) {
+  .button .narrow { display: inline; font-size: 17px; line-height: 1; }
+  .button .wide, .expand > summary .wide, #m-share > summary::after { display: none; }
+  .expand > summary svg.narrow { display: block; }
+}
+@media (min-width: 720px) and (max-width: 999px) {
+  .modes .right, .modes .chips { gap: 4px; }
+  .modes .button, .modes .chip.check, .modes .expand > summary { padding-inline: 8px; }
+  .modes .split .options > summary { padding-inline: 0; }
+}
+@media (min-width: 720px) and (max-width: 819px) {
+  .modes .button, .modes .chip.check, .modes .expand > summary { padding-inline: 5px; font-size: 12px; }
+  .groupChoice > summary { min-width: 66px; }
+  .step { min-width: 28px; }
+  .bars > .line.modes, .modes .right, .modes .chips { gap: 3px; }
+}
+
+/* Portrait and narrow: a menu leaves room above it */
+@media not all and (min-width: 1000px) and (min-height: 620px) {
+  .menu { max-height: 70dvh; }
+}
+@media (max-width: 719px), (max-height: 500px) {
+  .menu { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: 60dvh; z-index: 40;
+    border-radius: 14px 14px 0 0; border-width: 1px 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .menu.free { overflow: auto; }
+  .split .options > .menu { width: auto; }
+  .groupChoice > .menu { left: 0; right: 0; width: auto; }
+}
+@media (max-width: 719px) {
+  /* the modes are a menu (the script of the app moves the tabs into #m-mode) */
+  #m-mode > summary { font-weight: 600; }
+  .modeSlot .tabs { display: grid; gap: 4px; width: auto; }
+  /* toolbar: choice and menus in the first line, the switches in the second */
+  .bars > .line.modes { flex-wrap: wrap; row-gap: 6px; }
+  .modes .right { display: contents; }
+  .modes .right .chips { order: 9; flex: 1 0 100%; flex-wrap: wrap; justify-content: space-between; gap: 4px; }
+  .modes .chip.check { padding-inline: 6px; font-size: 12px; }
+  .modes .split .options > summary { padding-inline: 0; }
+  .step { min-width: 30px; padding-inline: 4px; }
+  .groupChoice > summary { min-width: 78px; }
+}
+
+/* landscape: menus as a sheet on the right, so that the drawing stays visible */
+@media (max-height: 500px) and (orientation: landscape) {
+  .menu { top: 0; left: auto; right: 0; bottom: 0; width: min(340px, 60%); max-height: none;
+    border-radius: 0; border-width: 0 0 0 1px; }
+  .groupChoice .sheet-to { display: flex; }
+}
+
+/* A phone (js/phone.js) */
+html[data-phone] .bars > .line.modes { flex-wrap: wrap; row-gap: 6px; column-gap: 4px; }
+html[data-phone] .modes .groupChoice > summary { min-width: 72px; padding-inline: 8px; }
+html[data-phone] .modes :is(#m-mode, #m-view) > summary { padding-inline: 8px; }
+html[data-sideways] .modes .step { min-width: 30px; }
+/* sheets cover the right column only, so that the drawing stays in sight */
+html[data-sideways] :is(.menu, .groupChoice > .menu) { position: fixed; top: 0; bottom: 0; left: auto; right: 0; width: min(calc(340px + env(safe-area-inset-right, 0px)), calc(100% - var(--side, 0px))); max-height: none; border-radius: 0; border-width: 0 0 0 1px;
+  padding-right: calc(12px + env(safe-area-inset-right, 0px)); padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+html[data-sideways] .modeSlot .tabs { display: grid; gap: 4px; width: auto; }
+@media (max-width: 599px) {
+  html[data-sideways] .bars > .line.modes { column-gap: 2px; }
+  html[data-sideways] .modes :is(#m-mode, #m-view) > summary, html[data-sideways] .modes .groupChoice > summary { padding-inline: 5px; font-size: 12px; }
+  html[data-sideways] .modes .groupChoice > summary { min-width: 58px; }
+  html[data-sideways] .modes .step { min-width: 26px; padding-inline: 2px; }
+}
