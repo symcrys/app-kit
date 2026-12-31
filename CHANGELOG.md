@@ -13,7 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); versions fol
   and a button that asks before it acts (`setUpMenus`, `setUpPlacement`, `keepDrawingInSight`, `openUnasked`,
   `plainSectionHeads`, `confirmTwice`). Import the styles after `css/header.css`; the markup is described in the heads
   of the two files. An app that takes them over removes its own copy, including its `.card` rule, which `menus.css`
-  now holds.
+  now holds: every card then has its look (card background, radius 12, padding 8 × 12), not the one of `app.css`.
 
 ## [0.3.0] - 2026-12-31
 

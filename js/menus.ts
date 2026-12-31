@@ -30,7 +30,7 @@ export function closeMenus(keep: Node | null = null, alsoStaying = false) {
 /**
  * The summaries of the sections in menus are headings only: not in the tab order, and nothing folds. Not for a phone, if
  * the app folds the sections there one by one.
- * @param selector further summaries that are headings, e.g. in cards
+ * @param selector all summaries that are headings; it replaces the default, so name the menus too when adding cards
  */
 export function plainSectionHeads(selector = '.menu .sect > summary') {
   for (const s of document.querySelectorAll<HTMLElement>(selector)) {

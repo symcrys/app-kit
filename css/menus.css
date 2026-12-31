@@ -7,6 +7,11 @@
        .right                 switches and menus on the right: .chips with label.chip.check and .split
    .button with .wide and .narrow shows a short label or an icon where the line gets narrow.
 
+   Menus the rules know by id: #m-mode (the modes, js/menus.js); #m-view, a menu of the toolbar with an icon for a phone;
+   #m-share, whose ▾ gives way below 1100 px to the icon svg.narrow in its summary. On a phone held sideways the app
+   sets --side on <html> to the width of the column of the drawing, which the sheet then leaves free. A menu that the app
+   styles by id (#x > .menu) has to be named in a sheet rule of the app as well.
+
    Menus carry the class “card” as well (<div class="menu card">): the card rule is here, between the look of a menu
    and the sheets, so that the padding of the card holds for a menu and the corners of a sheet hold for both. An app
    that takes this file over removes its own “.card” rule. */
@@ -55,7 +60,7 @@ html:not([data-phone]) .menu .sect > summary::after { display: none; }
 .split .options > summary { justify-content: center; min-width: 30px; padding: 0; border-left-width: 0; border-radius: 0 7px 7px 0; }
 .split .options > summary::after { font-size: 12px; }
 .split .options > .menu { width: 270px; }
-/* “Reset” asks before it deletes everything (frame.ts, confirmTwice) */
+/* “Reset” asks before it deletes everything (js/menus.js, confirmTwice) */
 .resetSlot { display: inline-flex; }
 .button.armed { border-color: var(--accent2); color: var(--accent2); font-weight: 600; }
 
@@ -103,7 +108,7 @@ html:not([data-phone]) .menu .sect > summary::after { display: none; }
   .groupChoice > .menu { left: 0; right: 0; width: auto; }
 }
 @media (max-width: 719px) {
-  /* the modes are a menu (the script of the app moves the tabs into #m-mode) */
+  /* the modes are a menu (js/menus.js, setUpPlacement, moves the tabs into #m-mode) */
   #m-mode > summary { font-weight: 600; }
   .modeSlot .tabs { display: grid; gap: 4px; width: auto; }
   /* toolbar: choice and menus in the first line, the switches in the second */
