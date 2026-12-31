@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); versions fol
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-31
+
 ### Added
 
 - `css/menus.css` and `js/menus.js`: the menus of the app view and its toolbar line, taken over from the plane groups
