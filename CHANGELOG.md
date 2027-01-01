@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); versions fol
 
 ## [Unreleased]
 
+### Added
+
+- `css/frame.css` and `js/frame.js`: the frame around the drawings of the app view, taken over from the plane groups
+  app without a change of its look or behaviour: the workspace with the drawings and the column beside it, one panel
+  alone, the switch of the drawings on a narrow window, full screen, the two columns of a phone held sideways and the
+  legend that keeps its height during a drag (`setUpPanels`, `setLarge`, `largePanel`, `showPanel`). Import the styles
+  after `css/menus.css`; the markup is described in the head of `js/frame.js`. An app that takes them over removes its
+  own copy of these rules and listeners.
+
 ## [0.4.0] - 2026-12-31
 
 ### Added

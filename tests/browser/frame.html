@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- Test page for tests/browser/frame.test.ts: one panel alone, the switch of the drawings, full screen (js/frame.ts) -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Test Rahmen</title>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/css/frame.css">
+</head>
+<body data-fig="a">
+<main><div class="work"><div class="workspace">
+  <div class="links">
+    <button type="button" id="fullscreen-on">Vollbild</button>
+    <button type="button" class="back" id="fullscreen-off">Vollbild verlassen</button>
+    <div class="figs">
+      <div class="figswitch" role="group" aria-label="Zeichnung"><button type="button" data-fig="a" aria-pressed="true">A</button><button type="button" data-fig="b" aria-pressed="false">B</button></div>
+      <div class="panel card p-a" style="padding:0"><div class="panel-head"><span class="t">A</span><div class="headerButtons"><button type="button" data-large="a" aria-pressed="false">gross</button></div></div><svg class="image" viewBox="0 0 10 10"></svg></div>
+      <div class="panel card p-b" style="padding:0"><div class="panel-head"><span class="t">B</span><div class="headerButtons"><button type="button" data-large="b" aria-pressed="false">gross</button></div></div><svg class="image" viewBox="0 0 10 10"></svg></div>
+      <div class="legend" id="legend">Legende</div>
+    </div>
+  </div>
+</div></div></main>
+<script type="module">
+  import { setUpPanels } from '/js/frame.ts';
+  window.calls = [];
+  window.panels = setUpPanels({ redraw: () => window.calls.push('redraw'), beforeFullscreen: () => window.calls.push('before') });
+  document.body.dataset.ready = '1';
+</script>
+</body>
+</html>
