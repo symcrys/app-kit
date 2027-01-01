@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); versions fol
 
 ## [Unreleased]
 
+## [0.5.0] - 2027-01-01
+
 ### Added
 
 - `css/frame.css` and `js/frame.js`: the frame around the drawings of the app view, taken over from the plane groups
