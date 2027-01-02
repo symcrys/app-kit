@@ -5,6 +5,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/); versions fol
 
 ## [Unreleased]
 
+## [0.6.0] - 2027-01-02
+
+### Added
+
+- `js/walkthrough.js`: a step can name its starting state (`start`, a link address). The card applies it when the step
+  opens and again before the action; `resume()` applies it when the card comes back into view (on a resolved step with a
+  switch, the result). With `compare`, two
+  short names, a switch between start and result follows the action. `checkWalkthroughs` checks both.
+
+### Fixed
+
+- “Next” to a step that is already resolved shows its result, as “Back” does; the text no longer describes a picture
+  that is not there.
+
+### Changed
+
+- The button “Show before / Show after” is gone: it compared with whatever the app showed at the moment of the action.
+  A step without `start` and `compare` offers no comparison. Apps that style or test `data-comparison` use
+  `.walkthrough-compare` and `data-compare`.
+
 ## [0.5.0] - 2027-01-01
 
 ### Added
