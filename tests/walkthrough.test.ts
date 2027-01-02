@@ -498,8 +498,8 @@ test('walkthroughCard: a step takes its start, the switch shows start and result
   app = '#changed'; press({ do: '1' });
   assert.deepEqual(shows(), ['#one', '#two'], 'the action starts from the start');
   assert.match(content.innerHTML, /aria-label="Vergleichen"><button type="button" data-compare="0" aria-pressed="false"><i>c<\/i> = 1<\/button><button type="button" data-compare="1" aria-pressed="true"><i>c<\/i> = 2/);
-  k.resume();
-  assert.deepEqual(shows(), [], 'a resolved step leaves the app as it is');
+  app = '#changed'; k.resume();
+  assert.deepEqual(shows(), ['#two'], 'back in view: a resolved step with a switch takes its result');
   app = '#changed'; press({ compare: '0' });
   assert.deepEqual(shows(), ['#one']);
   assert.match(content.innerHTML, /data-compare="0" aria-pressed="true"/);
@@ -509,6 +509,13 @@ test('walkthroughCard: a step takes its start, the switch shows start and result
   assert.deepEqual(shows(), ['#two', '#three'], 'leaving returns to the result, the next step opens at its start');
   press({ do: '1' }); shows();
   assert.doesNotMatch(content.innerHTML, /data-compare/, 'start without names: no switch');
+  const result = app;
+  app = '#changed'; k.resume();
+  assert.deepEqual(shows(), [], 'a resolved step without switch leaves the app as it is');
+  app = result; press({ nav: 'back' }); shows();
+  assert.equal(app, '#two', 'back: the result of the step before');
+  press({ nav: 'next' });
+  assert.deepEqual(shows(), [result], 'forward to a resolved step: its result, not what the step before left');
   press({ nav: 'next' });
   assert.deepEqual(shows(), [], 'a step without start leaves the app as it is');
   press({ do: '1' });

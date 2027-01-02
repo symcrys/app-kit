@@ -28,7 +28,8 @@ export type Action = { text: string, hash?: string, act?: string };
  *   (index as key) to the id of a step. The answer can be changed.
  * - text: only question (e.g. a result), plus observation or explanation.
  * In a walkthrough with branches a step without next ends the walkthrough; otherwise it goes on in order.
- * start: link address of the state the step starts from, applied when the step opens and again before the action.
+ * start: link address of the state the step starts from, applied when the step opens and again before the action
+ * (not when a card without list draws its first step by itself).
  * Leave it out where that state would give the answer away (drawing and key data). compare: names of the state at the
  * start and after the action (HTML, short: “c/a = 1”, “c/a = 2”); needs start and action, and offers the switch.
  * notes: anchor in the notes (without #). For the help page (first steps, `help-page.ts`; no effect in the app): showIt
@@ -448,12 +449,20 @@ export function walkthroughCard(el: HTMLElement, walkthroughs: Experiment[], o: 
     st.previouslyActive = false;
     if (o.urlState() === st.previous[i]) o.applyTo(st.later_[i]);
   };
-  /** A step that is not yet resolved opens: the app takes its start, if it has one. */
-  const enter = () => {
+  /**
+   * A step comes into view: an open one takes its start, if it has one. A resolved one takes its result again, so that
+   * text, switch and app agree: on navigation, and otherwise only where it offers the switch.
+   */
+  const enter = (navigation = true) => {
     if (!st) return;
     const i = st.way[st.way.length - 1];
     const s = st.walkthrough.steps[i];
-    if (s.start !== undefined && !st.shown.has(i)) o.applyTo(s.start);
+    if (!st.shown.has(i)) {
+      if (s.start !== undefined) o.applyTo(s.start);
+    } else if (st.later_[i] !== undefined && (navigation || s.compare)) {
+      st.previouslyActive = false;
+      if (o.urlState() !== st.later_[i]) o.applyTo(st.later_[i]);
+    }
   };
   /**
    * Walkthrough for an experiment: fixed, or generated for a parameter chosen by priority, never the same task as last
@@ -525,9 +534,7 @@ export function walkthroughCard(el: HTMLElement, walkthroughs: Experiment[], o: 
     if (nav === 'back' && snapshot.way.length > 1) {
       restoreAfter(); snapshot.way.pop();
       // put the app into the state of the previous step, so that its text fits again
-      const j = snapshot.way[snapshot.way.length - 1];
-      if (snapshot.later_[j] !== undefined && o.urlState() !== snapshot.later_[j]) o.applyTo(snapshot.later_[j]);
-      else enter();
+      enter();
       if (st !== snapshot) return;
       draw('.walkthrough-question'); say('');
     } else if (nav === 'next') {
@@ -568,8 +575,11 @@ export function walkthroughCard(el: HTMLElement, walkthroughs: Experiment[], o: 
       mode = m; draw();
     },
     startIt,
-    /** The card comes back into view (e.g. its tab is chosen again): an open step takes its start anew. */
-    resume: () => enter(),
+    /**
+     * The card comes back into view (e.g. its tab is chosen again): an open step takes its start anew, a resolved step
+     * with a switch its result.
+     */
+    resume: () => { enter(false); if (st) draw(); },
     /** First walkthrough of the current mode (on the first call) or null. */
     firstItem: () => inMode()[0]?.id ?? null,
     /** Is a walkthrough running? */
