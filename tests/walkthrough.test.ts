@@ -65,24 +65,24 @@ test('stepHTML: before the action no observation, Next disabled', () => {
   assert.match(h, /data-nav="back" disabled/);
 });
 
-test('stepHTML: after the action observation, resolution, before/after and notes', () => {
+test('stepHTML: after the action observation, resolution and notes; without compare no switch', () => {
   const st = newProgress(LINEAR);
   st.selected[0] = 1; st.shown.add(0); st.previous[0] = '#alt'; st.later_[0] = '#m=a&x=0';
   const h = stepHTML(st, { notesUrl: (a) => `notes.html#${a}` });
   assert.match(h, /Weniger\./);
   assert.match(h, /data-answer="0" aria-pressed="false" class="correct" aria-disabled="true">weniger <span class="walkthrough-mark">✓ trifft zu<\/span>/);
   assert.match(h, /data-answer="1" aria-pressed="true" class="wrong" aria-disabled="true">gleich viele <span class="walkthrough-yours">\(deine Vermutung\)<\/span>/);
-  assert.match(h, /data-comparison="1">Vorher zeigen/);
+  assert.doesNotMatch(h, /data-compare/);
   assert.match(h, /<a href="notes\.html#pos">Im Skript nachlesen<\/a>/);
   assert.doesNotMatch(h, /data-do/);
   assert.match(h, /data-nav="next">Weiter/);
 });
 
-test('stepHTML: without a change of the address no before/after; last step “Done”', () => {
+test('stepHTML: without a change of the address no switch; last step “Done”', () => {
   const st = newProgress(LINEAR);
   st.way.push(1); st.shown.add(1); st.previous[1] = '#x'; st.later_[1] = '#x';
   const h = stepHTML(st);
-  assert.doesNotMatch(h, /data-comparison/);
+  assert.doesNotMatch(h, /data-compare/);
   assert.match(h, /data-nav="done">Fertig/);
   assert.match(h, /data-nav="back">/);
 });
@@ -450,4 +450,68 @@ test('walkthroughCard: passes chapter on to the list, counted per mode', (t) => 
   // without chapters flat
   walkthroughCard((el as any), data, { applyTo: () => {}, urlState: () => '#' }).mode('a');
   assert.doesNotMatch(content.innerHTML, /walkthrough-chapter/);
+});
+
+/** Step 1 with a start and the names of both states, step 2 with a start of its own, step 3 without. */
+const STARTED: Walkthrough = { id: 'st', title: 'Start', steps: [
+  { question: '1', action: { text: 'a', hash: '#two' }, start: '#one', compare: ['<i>c</i> = 1', '<i>c</i> = 2'], observation: 'o' },
+  { question: '2', action: { text: 'b', hash: '#four' }, start: '#three', observation: 'p' },
+  { question: '3', action: { text: 'c', hash: '#five' }, observation: 'q' },
+] };
+
+test('checkWalkthroughs: start is an address, compare needs start, action and two names', () => {
+  assert.deepEqual(checkWalkthroughs([STARTED], { hashValid: (h) => h.startsWith('#') }), []);
+  const f = checkWalkthroughs([
+    { id: 'a', title: 'A', steps: [{ question: 'x', start: 'nohash', observation: 'o' }] },
+    { id: 'b', title: 'B', steps: [{ question: 'x', action: { text: 't', hash: '#y' }, compare: ['a', 'b'] }] },
+    { id: 'c', title: 'C', steps: [{ question: 'x', start: '#y', action: { text: 't', hash: '#y' }, compare: ['a', 'a'] }] },
+  ]);
+  const has = (r: RegExp) => assert.ok(f.some((x) => r.test(x)), `${r} in ${JSON.stringify(f)}`);
+  has(/^a, step 1: invalid start address nohash/); has(/^b, step 1: compare needs start and action/);
+  has(/^c, step 1: compare, but the action leads to the start/); has(/^c, step 1: compare needs two different names/);
+});
+
+test('walkthroughCard: a step takes its start, the switch shows start and result, whatever was changed meanwhile', (t) => {
+  const g: Record<string, any> = globalThis;
+  class HTMLElement {}
+  class HTMLButtonElement extends HTMLElement {
+    dataset: Record<string, string>;
+    constructor(dataset: Record<string, string>) { super(); this.dataset = dataset; }
+    getAttribute() { return null; }
+    closest() { return this; }
+  }
+  Object.assign(g, { HTMLElement, HTMLButtonElement, requestAnimationFrame: () => 1, cancelAnimationFrame: () => {} });
+  t.after(() => { for (const n of ['HTMLElement', 'HTMLButtonElement', 'requestAnimationFrame', 'cancelAnimationFrame']) delete g[n]; });
+  const content = { innerHTML: '', querySelector: () => null };
+  let click: (e: { target: any }) => void = () => {};
+  const el = { set innerHTML(_h: string) { /* frame */ }, firstElementChild: content, lastElementChild: { textContent: '' }, addEventListener: (_t: string, f: any) => { click = f; } };
+  let app = '#before';
+  const calls: string[] = [];
+  const k = walkthroughCard((el as any), [STARTED], { applyTo: (h) => { app = h; calls.push(h); }, urlState: () => app });
+  const press = (d: Record<string, string>) => click({ target: new HTMLButtonElement(d) });
+  const shows = () => { const c = [...calls]; calls.length = 0; return c; };
+  k.mode('');
+  k.startIt('st');
+  assert.deepEqual(shows(), ['#one'], 'the step opens at its start');
+  app = '#changed'; k.resume();
+  assert.deepEqual(shows(), ['#one'], 'back in view: the open step takes its start anew');
+  app = '#changed'; press({ do: '1' });
+  assert.deepEqual(shows(), ['#one', '#two'], 'the action starts from the start');
+  assert.match(content.innerHTML, /aria-label="Vergleichen"><button type="button" data-compare="0" aria-pressed="false"><i>c<\/i> = 1<\/button><button type="button" data-compare="1" aria-pressed="true"><i>c<\/i> = 2/);
+  k.resume();
+  assert.deepEqual(shows(), [], 'a resolved step leaves the app as it is');
+  app = '#changed'; press({ compare: '0' });
+  assert.deepEqual(shows(), ['#one']);
+  assert.match(content.innerHTML, /data-compare="0" aria-pressed="true"/);
+  press({ compare: '1' });
+  assert.deepEqual(shows(), ['#two']);
+  press({ compare: '0' }); shows(); press({ nav: 'next' });
+  assert.deepEqual(shows(), ['#two', '#three'], 'leaving returns to the result, the next step opens at its start');
+  press({ do: '1' }); shows();
+  assert.doesNotMatch(content.innerHTML, /data-compare/, 'start without names: no switch');
+  press({ nav: 'next' });
+  assert.deepEqual(shows(), [], 'a step without start leaves the app as it is');
+  press({ do: '1' });
+  assert.deepEqual(shows(), ['#five']);
+  assert.doesNotMatch(content.innerHTML, /data-compare/, 'without start never a switch');
 });

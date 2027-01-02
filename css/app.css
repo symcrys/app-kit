@@ -112,7 +112,7 @@ select { width: 100%; padding: 8px 10px; border: 1px solid var(--field); border-
 :root[data-pointer="touch"] { --target: 40px; --target-large: 44px; --target-checkbox: 20px; --target-slider: 32px; --target-info-margin: -10px -8px -10px 2px; }
 :root[data-pointer="mouse"] { --target: initial; --target-large: initial; --target-checkbox: initial; --target-slider: initial; --target-info-margin: initial; }
 .pgb { min-height: var(--target); min-width: var(--target-large, 40px); }
-.tools button, .seg button, .linkbtn, .figswitch button, .tabs button, .check, .resetbtn, .walkthrough-guess button { min-height: var(--target); }
+.tools button, .seg button, .linkbtn, .figswitch button, .tabs button, .check, .resetbtn, .walkthrough-guess button, .walkthrough-compare button { min-height: var(--target); }
 .check input { width: var(--target-checkbox, 17px); height: var(--target-checkbox, 17px); }
 select { min-height: var(--target-large); }
 .range input { height: var(--target-slider); }
@@ -179,6 +179,9 @@ a.helpbtn { display: inline-grid; place-items: center; text-decoration: none; }
 .walkthrough-yours { color: var(--muted); font-size: 0.78rem; white-space: nowrap; }
 .walkthrough-do { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 .walkthrough-result p { margin: 6px 0; font-size: 0.86rem; }
+.walkthrough-compare { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 0; }
+.walkthrough-compare button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 7px; padding: 6px 10px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+.walkthrough-compare button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .walkthrough-observation { font-weight: 600; }
 .walkthrough-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .walkthrough-nav .linkbtn:disabled { opacity: 0.45; cursor: default; }

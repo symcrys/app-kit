@@ -1,7 +1,9 @@
 // Guided walkthroughs (experiments, first steps, later the guided determination, #87): per step question → guess →
 // action → observation → explanation. The app stays usable as normal; the action sets the state via the link address
-// (exception: a named action of the app). Before the action the walkthrough remembers the address; afterwards
-// “Before/After” switches between the two (#69).
+// (exception: a named action of the app). A step may name its own starting state (start): the app takes it when the
+// step opens, so that question and drawing belong together, and with compare a switch between that state and the one
+// after the action follows (#69). Without start there is no switch: whatever the app happened to show before is no
+// state to compare with.
 // The walkthroughs themselves are data of the app (shared guide §9); texts may contain simple HTML (<i>, <b>, <sub>),
 // they come from the app and not from input. checkWalkthroughs() helps the tests of the app.
 // The progress of the experiments is stored like the progress in the quiz (#91, same structure as in quiz-core.ts).
@@ -26,6 +28,9 @@ export type Action = { text: string, hash?: string, act?: string };
  *   (index as key) to the id of a step. The answer can be changed.
  * - text: only question (e.g. a result), plus observation or explanation.
  * In a walkthrough with branches a step without next ends the walkthrough; otherwise it goes on in order.
+ * start: link address of the state the step starts from, applied when the step opens and again before the action.
+ * Leave it out where that state would give the answer away (drawing and key data). compare: names of the state at the
+ * start and after the action (HTML, short: “c/a = 1”, “c/a = 2”); needs start and action, and offers the switch.
  * notes: anchor in the notes (without #). For the help page (first steps, `help-page.ts`; no effect in the app): showIt
  * = CSS selector of the control that the image of the step marks; image = link address of the state in the image where
  * it does not follow from the addresses of the previous steps (e.g. after an action); previous = operating actions
@@ -33,6 +38,7 @@ export type Action = { text: string, hash?: string, act?: string };
  */
 export type ImageAction = { click: string } | { drag: string, points: [number, number][] };
 export type Step = { id?: string, question: string, guess?: string[], correct?: number, action?: Action,
+  start?: string, compare?: [string, string],
   observation?: string, explanation?: string, notes?: string, next?: Record<string, string>, showIt?: string,
   image?: string, previous?: ImageAction[] };
 /**
@@ -52,11 +58,11 @@ export type Experiment = Walkthrough | Generated;
 /**
  * State of a running walkthrough. way: indices of the steps visited (for “Back”), selected: answer per step index,
  * firstOne: answer that counted when it was resolved (it counts for the result, even if changed afterwards), shown:
- * steps whose observation is visible, previous/later_: addresses around the action, back: address when switching to
- * “Before” (“After” leads there), previouslyActive: “Before” is applied.
+ * steps whose observation is visible, previous/later_: addresses of the start (only for a step with start) and after
+ * the action, previouslyActive: the switch shows the start.
  */
 export type Snapshot = { walkthrough: Walkthrough, way: number[], selected: Record<number, number>, firstOne: Record<number, number>, shown: Set<number>,
-  previous: Record<number, string>, later_: Record<number, string>, back: string | null, previouslyActive: boolean };
+  previous: Record<number, string>, later_: Record<number, string>, previouslyActive: boolean };
 
 /** From this many experiments of a mode on, the list is grouped by chapters (decision of Thomas, 9.11.2026, #107). */
 export const GROUP_FROM = 6;
@@ -173,6 +179,12 @@ export function checkWalkthroughs(walkthroughs: Experiment[], { hashValid = () =
         if (h.act !== undefined && !acts.includes(h.act)) f.push(`${w}: unknown action ${h.act}`);
         if (s.guess && !s.observation) f.push(`${w}: observation is missing`);
       } else if (!s.guess && !s.observation && !s.explanation) f.push(`${w}: text without observation or explanation`);
+      if (s.start !== undefined && (!s.start.startsWith('#') || !hashValid(s.start))) f.push(`${w}: invalid start address ${s.start}`);
+      if (s.compare) {
+        if (s.start === undefined || !s.action) f.push(`${w}: compare needs start and action`);
+        else if (s.action.hash === s.start) f.push(`${w}: compare, but the action leads to the start`);
+        if (s.compare.length !== 2 || !s.compare[0] || !s.compare[1] || s.compare[0] === s.compare[1]) f.push(`${w}: compare needs two different names`);
+      }
       if (anchor && s.notes !== undefined && !anchor.includes(s.notes)) f.push(`${w}: unknown anchor ${s.notes}`);
       if (s.image !== undefined && (!s.image.startsWith('#') || !hashValid(s.image))) f.push(`${w}: invalid image address ${s.image}`);
       if (s.next) {
@@ -199,7 +211,7 @@ export function checkWalkthroughs(walkthroughs: Experiment[], { hashValid = () =
 }
 
 /** New state for a walkthrough. */
-export const newProgress = (walkthrough: Walkthrough): Snapshot => ({ walkthrough: walkthrough, way: [0], selected: {}, firstOne: {}, shown: new Set(), previous: {}, later_: {}, back: null, previouslyActive: false });
+export const newProgress = (walkthrough: Walkthrough): Snapshot => ({ walkthrough: walkthrough, way: [0], selected: {}, firstOne: {}, shown: new Set(), previous: {}, later_: {}, previouslyActive: false });
 
 /**
  * Result of a completed run as in the quiz: correct if there was at least one resolved guess on the path taken and
@@ -360,8 +372,8 @@ export function stepHTML(st: Snapshot, { notesUrl, list: list = true }: { notesU
   const action = type === 'experiment' && !shown
     ? `<p><button class="linkbtn walkthrough-do" type="button" data-do="1"${withoutGuess ? ' disabled aria-describedby="walkthrough-why"' : ''}>${s.action?.text}</button></p>`
       + (withoutGuess ? t('<p class="walkthrough-why" id="walkthrough-why">Zuerst eine Vermutung wählen.</p>', '<p class="walkthrough-why" id="walkthrough-why">Choose a guess first.</p>') : '') : '';
-  const comparison = shown && st.previous[i] !== undefined && st.previous[i] !== st.later_[i]
-    ? `<p><button class="linkbtn" type="button" data-comparison="1">${st.previouslyActive ? t('Nachher zeigen', 'Show after') : t('Vorher zeigen', 'Show before')}</button></p>` : '';
+  const comparison = shown && s.compare && st.previous[i] !== undefined && st.previous[i] !== st.later_[i]
+    ? `<div class="walkthrough-compare" role="group" aria-label="${t('Vergleichen', 'Compare')}">${s.compare.map((name, k) => `<button type="button" data-compare="${k}" aria-pressed="${st.previouslyActive === (k === 0)}">${name}</button>`).join('')}</div>` : '';
   const notes = s.notes && notesUrl ? t(` <a href="${notesUrl(s.notes)}">Im Skript nachlesen</a>`, ` <a href="${notesUrl(s.notes)}">Read about it in the notes</a>`) : '';
   const visible = shown || type === 'text';
   const result = visible && (s.observation || s.explanation || notes)
@@ -384,7 +396,7 @@ export function stepHTML(st: Snapshot, { notesUrl, list: list = true }: { notesU
  * navigation (event delegation, keyboard via the buttons). Newly appearing text is announced via a persistent live
  * region; after every click the focus is on a suitable element.
  * - applyTo(hash): set the state of the app from an address and draw it,
- * - urlState(): current address (for before/after),
+ * - urlState(): current address (for the switch between start and result),
  * - acts: actions of the app by name,
  * - notesUrl(anchor), onCompletion(id) (after “Done” and “New task”): optional,
  * - - storage: key in the browser for the progress of the experiments, `<prefix>-experiments` (shared guide §5.3;
@@ -427,15 +439,21 @@ export function walkthroughCard(el: HTMLElement, walkthroughs: Experiment[], o: 
     if (t) later = requestAnimationFrame(() => { later = null; announcementEl.textContent = t; });
   };
   /**
-   * If “Before” is applied and nobody has used the app since, return to the state before switching, so that the app
-   * does not stay in the old state; a change of one's own stays.
+   * If the switch shows the start and nobody has used the app since, return to the result of the action, so that the
+   * app does not stay in the old state; a change of one's own stays.
    */
   const restoreAfter = () => {
     if (!st || !st.previouslyActive) return;
     const i = st.way[st.way.length - 1];
-    const back = st.back;
-    st.previouslyActive = false; st.back = null;
-    if (back !== null && o.urlState() === st.previous[i]) o.applyTo(back);
+    st.previouslyActive = false;
+    if (o.urlState() === st.previous[i]) o.applyTo(st.later_[i]);
+  };
+  /** A step that is not yet resolved opens: the app takes its start, if it has one. */
+  const enter = () => {
+    if (!st) return;
+    const i = st.way[st.way.length - 1];
+    const s = st.walkthrough.steps[i];
+    if (s.start !== undefined && !st.shown.has(i)) o.applyTo(s.start);
   };
   /**
    * Walkthrough for an experiment: fixed, or generated for a parameter chosen by priority, never the same task as last
@@ -448,6 +466,7 @@ export function walkthroughCard(el: HTMLElement, walkthroughs: Experiment[], o: 
     if (!a) throw new Error(`walkthroughCard: no walkthrough “${id}”`);
     restoreAfter();
     st = newProgress(concreteOf(a)); draw(focusEl ? '.walkthrough-question' : null); say('');
+    enter();
   };
   /** To the list. */
   const toList = (focusEl: boolean = false) => { restoreAfter(); st = null; draw(focusEl ? (o.list === false ? '.walkthrough-question' : '[data-walkthrough]') : null); say(''); };
@@ -484,7 +503,8 @@ export function walkthroughCard(el: HTMLElement, walkthroughs: Experiment[], o: 
     }
     if (b.dataset.do && s.action) {
       if (snapshot.selected[i] !== undefined) snapshot.firstOne[i] ??= snapshot.selected[i];
-      snapshot.previous[i] = o.urlState();
+      // from the start again, whatever was changed meanwhile: the result does not depend on it
+      if (s.start !== undefined) { o.applyTo(s.start); if (st !== snapshot) return; snapshot.previous[i] = o.urlState(); }
       if (s.action.hash !== undefined) o.applyTo(s.action.hash);
       else o.acts?.[(s.action.act as string)]?.();
       if (st !== snapshot) return; // the app has ended the walkthrough (e.g. change of mode)
@@ -494,13 +514,12 @@ export function walkthroughCard(el: HTMLElement, walkthroughs: Experiment[], o: 
       // otherwise count first
       draw('.walkthrough-observation, [data-nav="next"], [data-nav="done"]'); say(announcement(snapshot)); return;
     }
-    if (b.dataset.comparison) {
-      if (!snapshot.previouslyActive) {
-        snapshot.back = o.urlState(); o.applyTo(snapshot.previous[i]);
-        if (st !== snapshot) return;
-        snapshot.previouslyActive = true;
-      } else restoreAfter();
-      draw('[data-comparison]'); say(snapshot.previouslyActive ? t('Vorher', 'Before') : t('Nachher', 'After')); return;
+    if (b.dataset.compare !== undefined && s.compare) {
+      const k = Number(b.dataset.compare);
+      o.applyTo(k === 0 ? snapshot.previous[i] : snapshot.later_[i]);
+      if (st !== snapshot) return;
+      snapshot.previouslyActive = k === 0;
+      draw(`[data-compare="${k}"]`); say(withoutHTML(s.compare[k])); return;
     }
     const nav = b.dataset.nav;
     if (nav === 'back' && snapshot.way.length > 1) {
@@ -508,12 +527,13 @@ export function walkthroughCard(el: HTMLElement, walkthroughs: Experiment[], o: 
       // put the app into the state of the previous step, so that its text fits again
       const j = snapshot.way[snapshot.way.length - 1];
       if (snapshot.later_[j] !== undefined && o.urlState() !== snapshot.later_[j]) o.applyTo(snapshot.later_[j]);
+      else enter();
       if (st !== snapshot) return;
       draw('.walkthrough-question'); say('');
     } else if (nav === 'next') {
       restoreAfter();
       const n = nextItem(snapshot.walkthrough, i, snapshot.selected[i]);
-      if (n >= 0) { snapshot.way.push(n); draw('.walkthrough-question'); say(announcement(snapshot)); }
+      if (n >= 0) { snapshot.way.push(n); draw('.walkthrough-question'); say(announcement(snapshot)); enter(); }
     } else if (nav === 'done' || nav === 'list' || nav === 'fresh') {
       if ((nav === 'done' || nav === 'fresh') && o.list !== false) {
         const ok = result(snapshot);
@@ -526,6 +546,7 @@ export function walkthroughCard(el: HTMLElement, walkthroughs: Experiment[], o: 
         if (nav === 'fresh' && basis) {
           // new task of the same kind, not the same as just now
           st = newProgress(concreteOf(basis, snapshot.walkthrough.variant)); draw('.walkthrough-question'); say(t(`${text} Neue Aufgabe.`, `${text} New task.`));
+          enter();
           return;
         }
         st = null; draw(`[data-walkthrough="${snapshot.walkthrough.id}"]`); say(text);
@@ -547,11 +568,13 @@ export function walkthroughCard(el: HTMLElement, walkthroughs: Experiment[], o: 
       mode = m; draw();
     },
     startIt,
+    /** The card comes back into view (e.g. its tab is chosen again): an open step takes its start anew. */
+    resume: () => enter(),
     /** First walkthrough of the current mode (on the first call) or null. */
     firstItem: () => inMode()[0]?.id ?? null,
     /** Is a walkthrough running? */
     running: () => st !== null,
-    /** To the list (e.g. when closing the card); restores “After”. */
+    /** To the list (e.g. when closing the card); leaves the start of the switch. */
     list: () => toList(false),
   };
 }
